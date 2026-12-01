@@ -1,0 +1,49 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function role() {
+      return request.auth != null ? request.auth.token.role : null;
+    }
+    function isAdmin() {
+      return role() == 'admin';
+    }
+    // Students and admins may read private study material.
+    function isStudent() {
+      return role() == 'student' || role() == 'admin';
+    }
+
+    function isValidEnquiry() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['name', 'email', 'phone', 'message', 'status', 'createdAt'])
+        && data.status == 'new'
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.email is string && data.email.size() <= 254
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 2000
+        && data.createdAt == request.time;
+    }
+
+    // Enquiries: anyone may create one with the expected shape; only admins read or manage them.
+    match /enquiries/{id} {
+      allow create: if isValidEnquiry();
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Semester study material: students and admins only. Public visitors cannot read it.
+    match /resources/{id} {
+      allow read: if isAdmin() || (isStudent() && resource.data.status == 'published');
+      allow write: if isAdmin();
+    }
+
+    // Public site content: visitors read published items only; admins read drafts and write everything.
+    match /{collectionName}/{id} {
+      allow read: if collectionName in ['programs', 'departments', 'faculty', 'notices', 'news', 'events',
+                                         'research', 'alumni', 'careers', 'gallery', 'documents']
+                  && (resource.data.status == 'published' || isAdmin());
+      allow write: if collectionName in ['programs', 'departments', 'faculty', 'notices', 'news', 'events',
+                                          'research', 'alumni', 'careers', 'gallery', 'documents']
+                   && isAdmin();
+    }
+  }
+}

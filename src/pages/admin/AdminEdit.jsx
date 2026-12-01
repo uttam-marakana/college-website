@@ -1,0 +1,171 @@
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Formik, Form, Field, ErrorMessage, useFormikContext } from 'formik';
+import {
+  collections, buildSchema, IMAGE_TYPES, PDF_TYPES, MAX_UPLOAD_BYTES,
+} from '../../admin/schemas';
+import { getAdmin, saveItem, uploadFile } from '../../services/admin';
+
+// Empty values for every field, so controlled inputs never start as undefined.
+function blank(cfg) {
+  const values = { status: 'draft' };
+  cfg.fields.forEach((f) => { values[f.name] = ''; });
+  return values;
+}
+
+export default function AdminEdit() {
+  const { collection: name, id } = useParams();
+  const navigate = useNavigate();
+  const cfg = collections[name];
+  const isNew = id === 'new';
+  const [initial, setInitial] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!cfg) return;
+    if (isNew) {
+      setInitial(blank(cfg));
+      return;
+    }
+    getAdmin(name, id)
+      .then((data) => setInitial(data ? { ...blank(cfg), ...data } : false))
+      .catch(() => setInitial(false));
+  }, [name, id, cfg, isNew]);
+
+  if (!cfg) return <Navigate to="/admin" replace />;
+  if (initial === false) {
+    return <p>Item not found. <Link to={`/admin/${name}`}>Back to the list</Link></p>;
+  }
+  if (!initial) return <p>Loading…</p>;
+
+  return (
+    <>
+      <div className="admin-head">
+        <h1>{isNew ? `New ${cfg.label.toLowerCase().replace(/s$/, '')}` : 'Edit item'}</h1>
+        <Link to={`/admin/${name}`}>← Back to the list</Link>
+      </div>
+      <Formik
+        initialValues={initial}
+        validationSchema={buildSchema(cfg.fields)}
+        onSubmit={async (values, { setSubmitting }) => {
+          setError('');
+          try {
+            await saveItem(name, isNew ? null : id, values);
+            navigate(`/admin/${name}`);
+          } catch (err) {
+            setError(saveErrorMessage(err));
+            setSubmitting(false);
+          }
+        }}
+      >
+        {({ isSubmitting }) => (
+          <Form className="admin-form" noValidate>
+            {cfg.fields.map((f) => <FieldInput key={f.name} field={f} />)}
+            <div className="field">
+              <label htmlFor="status">Status</label>
+              <Field as="select" id="status" name="status">
+                <option value="draft">Draft (hidden from the public site)</option>
+                <option value="published">Published</option>
+              </Field>
+              <ErrorMessage name="status" component="div" className="field-error" />
+            </div>
+            {error && <p role="alert" className="form-status err">{error}</p>}
+            <div className="admin-actions">
+              <button className="btn btn-primary" type="submit" disabled={isSubmitting}>
+                {isSubmitting ? 'Saving…' : 'Save'}
+              </button>
+              <Link className="btn btn-ghost" to={`/admin/${name}`}>Cancel</Link>
+            </div>
+          </Form>
+        )}
+      </Formik>
+    </>
+  );
+}
+
+function FieldInput({ field: f }) {
+  const id = `f-${f.name}`;
+  if (f.type === 'image' || f.type === 'file') return <UploadField field={f} />;
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{f.label}{f.required && ' *'}</label>
+      {f.type === 'textarea' ? (
+        <Field as="textarea" id={id} name={f.name} rows={f.name === 'body' ? 10 : 3} />
+      ) : f.type === 'select' ? (
+        <Field as="select" id={id} name={f.name}>
+          <option value="">Choose…</option>
+          {f.options.map((o) => <option key={o} value={o}>{f.labels?.[o] ?? o}</option>)}
+        </Field>
+      ) : (
+        <Field id={id} name={f.name} type={f.type === 'date' ? 'date' : 'text'} />
+      )}
+      <ErrorMessage name={f.name} component="div" className="field-error" />
+    </div>
+  );
+}
+
+// Uploads go to public/uploads with a timestamped, sanitized file name. Type and size are checked before upload.
+function UploadField({ field: f }) {
+  const { values, setFieldValue } = useFormikContext();
+  const [busy, setBusy] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const allowed = f.type === 'image' ? IMAGE_TYPES : PDF_TYPES;
+  const current = values[f.name];
+  const id = `f-${f.name}`;
+
+  async function onPick(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadError('');
+    if (!allowed.includes(file.type)) {
+      setUploadError(f.type === 'image' ? 'Use a JPG, PNG or WebP image.' : 'Use a PDF file.');
+      return;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setUploadError('Files must be 10 MB or smaller.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const url = await uploadFile(f.folder ?? 'public/uploads', file);
+      setFieldValue(f.name, url);
+    } catch {
+      setUploadError('Upload failed. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{f.label}{f.required && ' *'}</label>
+      {current && f.type === 'image' && (
+        <img className="upload-preview" src={current} alt={values.imageAlt || 'Current image'} />
+      )}
+      {current && f.type === 'file' && (
+        f.folder?.startsWith('private/')
+          ? <span>Private file uploaded. Only students can open it.</span>
+          : <a href={current} target="_blank" rel="noopener noreferrer">Current file</a>
+      )}
+      <input id={id} type="file" accept={allowed.join(',')} onChange={onPick} disabled={busy} />
+      {current && (
+        <button type="button" className="link-btn" onClick={() => setFieldValue(f.name, '')}>Remove</button>
+      )}
+      {busy && <span role="status">Uploading…</span>}
+      {uploadError && <div role="alert" className="field-error">{uploadError}</div>}
+      <ErrorMessage name={f.name} component="div" className="field-error" />
+    </div>
+  );
+}
+
+function saveErrorMessage(err) {
+  if (err?.message === 'DUPLICATE_ID') {
+    return 'A course with this name already exists. Open it from the list to edit it.';
+  }
+  if (err?.message === 'INVALID_ID') {
+    return 'Enter a title that contains letters or numbers, so a web address can be created.';
+  }
+  return 'Could not save. Check your connection and permissions.';
+}

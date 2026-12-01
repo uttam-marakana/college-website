@@ -1,0 +1,31 @@
+{
+  "name": "sarvodaya-college-website",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "sitemap": "node scripts/generate-sitemap.mjs",
+    "prebuild": "node scripts/generate-sitemap.mjs",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "set-admin": "node scripts/set-admin.mjs",
+    "set-role": "node scripts/set-role.mjs"
+  },
+  "dependencies": {
+    "firebase": "^11.0.2",
+    "formik": "^2.4.6",
+    "framer-motion": "^11.11.17",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^6.28.0",
+    "yup": "^1.4.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "firebase-admin": "^13.0.0",
+    "vite": "^6.0.3",
+    "vitest": "^2.1.8"
+  }
+}

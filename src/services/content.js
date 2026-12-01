@@ -1,0 +1,57 @@
+import {
+  collection, doc, getDoc, getDocs, query, where, orderBy, limit,
+} from 'firebase/firestore';
+import { getDownloadURL, ref } from 'firebase/storage';
+import { db, storage } from '../firebase/config';
+
+// Published items for a collection, newest first. Resolves to [] when Firebase is not configured.
+// Every published document must carry a `publishedAt` timestamp, or Firestore excludes it from ordered queries.
+export async function fetchPublished(collectionName, max = 50) {
+  if (!db) return [];
+  const q = query(
+    collection(db, collectionName),
+    where('status', '==', 'published'),
+    orderBy('publishedAt', 'desc'),
+    limit(max),
+  );
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+// One published item by id, or null if missing, unpublished, or Firebase is not configured.
+export async function fetchById(collectionName, id) {
+  if (!db) return null;
+  try {
+    const snap = await getDoc(doc(db, collectionName, id));
+    if (!snap.exists() || snap.data().status !== 'published') return null;
+    return { id: snap.id, ...snap.data() };
+  } catch {
+    return null;
+  }
+}
+
+// Study material for one semester. Only signed-in students and admins can read it (enforced by the rules).
+// Private files are stored by path; a download link is created only for an authorised user.
+export async function fetchResources(courseId, semesterId) {
+  if (!db) return [];
+  const q = query(
+    collection(db, 'resources'),
+    where('status', '==', 'published'),
+    where('courseId', '==', courseId),
+    where('semesterId', '==', semesterId),
+  );
+  const snap = await getDocs(q);
+  const items = await Promise.all(snap.docs.map(async (d) => {
+    const data = d.data();
+    let fileUrl = null;
+    if (data.filePath && storage) {
+      try {
+        fileUrl = await getDownloadURL(ref(storage, data.filePath));
+      } catch {
+        fileUrl = null;
+      }
+    }
+    return { id: d.id, ...data, fileUrl };
+  }));
+  return items.sort((a, b) => String(a.title).localeCompare(String(b.title)));
+}
