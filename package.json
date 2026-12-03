@@ -17,6 +17,7 @@
     "build:emulator": "vite build --mode emulator && vite build --ssr src/entry-server.jsx --outDir dist-ssr --mode emulator && node scripts/prerender.mjs"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "firebase": "^11.0.2",
     "formik": "^2.4.6",
     "framer-motion": "^11.11.17",
