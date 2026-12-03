@@ -50,14 +50,14 @@ src/
 
 Collections: `programs`, `departments`, `faculty`, `notices`, `news`, `events`. Each published document uses:
 
-| Field                                                                                      | Type      | Notes                                                   |
-| ------------------------------------------------------------------------------------------ | --------- | ------------------------------------------------------- |
-| `title`                                                                                    | string    | required                                                |
-| `summary`                                                                                  | string    | shown on cards and detail headers                       |
-| `body`                                                                                     | string    | paragraphs separated by a blank line                    |
-| `status`                                                                                   | string    | must be `"published"` to be visible                     |
-| `publishedAt`                                                                              | timestamp | required for ordering; unordered documents are excluded |
-| `level`, `duration`, `department`, `designation`, `qualification`, `eventDate`, `location` | string    | optional; shown in the detail sidebar                   |
+| Field | Type | Notes |
+|---|---|---|
+| `title` | string | required |
+| `summary` | string | shown on cards and detail headers |
+| `body` | string | paragraphs separated by a blank line |
+| `status` | string | must be `"published"` to be visible |
+| `publishedAt` | timestamp | required for ordering; unordered documents are excluded |
+| `level`, `duration`, `department`, `designation`, `qualification`, `eventDate`, `location` | string | optional; shown in the detail sidebar |
 
 Enquiries are written to `enquiries` with `status: "new"`.
 Institutional facts (About, Admissions details, contact information) are read from `src/config/site.js`.
@@ -93,7 +93,6 @@ Security model: the UI guard is for usability only. Firestore and Storage rules 
 ## Phase E: QA, SEO and deployment
 
 **SEO**
-
 - `SEO` component sets title, description, Open Graph, Twitter card, canonical URL, robots and JSON-LD per page.
 - Static route metadata lives in `src/config/seo.js`. Detail pages set their own.
 - Admin and unknown routes are `noindex`.
@@ -101,16 +100,13 @@ Security model: the UI guard is for usability only. Firestore and Storage rules 
 - `npm run build` runs `prebuild`, which writes `public/sitemap.xml`. Set `VITE_SITE_URL` (e.g. `https://www.college.edu`) so URLs are absolute. With Firebase Admin credentials in `FIREBASE_SERVICE_ACCOUNT`, published items are included.
 
 **Testing**
-
 - `npm test` runs Vitest unit tests for schema validation and text utilities.
 - Browser QA: every public and admin route was loaded in headless Chromium with no runtime errors. Admin routes redirect to sign-in when signed out.
 
 **Security headers**
-
 - `firebase.json` sets `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and long-lived caching for hashed assets.
 
 **Deploy**
-
 ```bash
 cp .env.example .env.local          # add Firebase and VITE_SITE_URL values
 npm install
@@ -144,7 +140,6 @@ firebase deploy --only hosting,firestore:rules,firestore:indexes,storage
 **Hero images.** The slider uses four images hosted on sarvodayacollege.org. Check the usage rights and alt text, then replace them with approved campus photos.
 
 **Before launch.**
-
 - Confirm with the college: the official name (the map listing says "Sarvodaya College of Science and Technology Rajkot"), admissions criteria and dates, accreditation, and the compliance documents.
 - Set `VITE_SITE_URL=https://www.sarvodayacollege.org` in `.env.local` (also in `.env.example`).
 - The chairman's message is summarised in our own words. Use the full text only with the chairman's approval.
@@ -183,7 +178,6 @@ Courses are managed in the admin area under **Courses**. Each course belongs to 
 The course then appears on the Courses page, on its department page, in the footer, and in the homepage department cards.
 
 **How built-in and admin courses combine**
-
 - The seven built-in courses in `src/data/academics.js` are the verified starting list.
 - Admin courses are added to that list. An admin course with the same title replaces the built-in one, so you can edit a built-in course this way.
 - The admin list shows only courses created in the admin. Built-in courses are changed in code, or replaced by creating a course with the same title.
@@ -195,19 +189,16 @@ The course then appears on the Courses page, on its department page, in the foot
 ## Courses, semesters and student material
 
 **Public pages**
-
 - `/programs`: courses grouped as **Bachelor's**, then **Master's**.
 - `/programs/:courseId`: what students learn, the syllabus, and a card for each semester.
 - `/programs/:courseId/:semesterId` (for example `/programs/bca/sem-3`): the semester's subjects, the languages used, and where those skills help. The semester ID is part of the web address.
 
 **Study material** (old question papers, study PDFs, coding challenges) is shown only to signed-in students and admins. Visitors see a sign-in prompt.
-
 - The database and storage rules enforce this, not just the page. Public visitors cannot read study material even by guessing addresses.
 - Private files are stored under `private/` and a download link is created only for a signed-in student.
 - Download links are still shareable once a student opens them. Full protection would need expiring links from a server function.
 
 **Student accounts** are created by the college, not by public sign-up:
-
 1. Create the user in Firebase Console → Authentication → Users, with an email and password.
 2. Give the account the student role:
    ```bash
@@ -216,7 +207,6 @@ The course then appears on the Courses page, on its department page, in the foot
 3. The student signs in at `/login` and can then open study material. Use `npm run set-role -- email admin` for admins.
 
 **Adding study material:** in the admin area, open **Study material**, then fill in:
-
 - Title and type (old question paper, study PDF, or coding challenge)
 - Course id, taken from the course's web address (for example `bca`)
 - Semester id (for example `sem-3`)
@@ -224,7 +214,6 @@ The course then appears on the Courses page, on its department page, in the foot
 - Status **Published**
 
 **Content status**
-
 - **BCA:** all five semesters are filled in from the official syllabus. Languages and "where they help" are indicative and should be confirmed by the department.
 - **BSc (IT), MSc (IT & CA), Botany, Chemistry, Microbiology, Zoology:** the pages and structure are ready, but the semester subjects, learning outcomes and syllabus must come from the college before semester cards appear.
 - **Degrees:** Botany, Chemistry, Microbiology and Zoology are listed as Bachelor's. The college should confirm this.
@@ -232,7 +221,6 @@ The course then appears on the Courses page, on its department page, in the foot
 **Limitation:** semesters for courses added in the admin are defined in the code (`src/data/academics.js`), not in the admin form. A future update could add semester entry to the admin.
 
 **Testing**
-
 - `npm test` covers the degree grouping, semester lookup and data integrity.
 - `python scripts/e2e/courses.py` checks the public flow: grouping, course and semester pages, the sign-in gate, and not-found states (22 checks).
 - Signed-in access to study material needs a Firebase staging project with the rules deployed and a student account. That isn't covered by the offline tests.
@@ -241,13 +229,43 @@ The course then appears on the Courses page, on its department page, in the foot
 
 The site uses the colours of the Sarvodaya logo (`public/logo.png`):
 
-| Role       | Colour    | Where it is used                                                      |
-| ---------- | --------- | --------------------------------------------------------------------- |
-| Brand red  | `#DD281E` | Accents, links, focus rings, stat markers                             |
-| Deep red   | `#B81C14` | Buttons and gradients (white text on this red passes contrast checks) |
-| Sun yellow | `#FFD930` | Highlights on dark backgrounds (eyebrows, slider dots)                |
-| Logo black | `#1F1716` | Text, the top bar, the footer and dark hero areas                     |
+| Role | Colour | Where it is used |
+|---|---|---|
+| Brand red | `#DD281E` | Accents, links, focus rings, stat markers |
+| Deep red | `#B81C14` | Buttons and gradients (white text on this red passes contrast checks) |
+| Sun yellow | `#FFD930` | Highlights on dark backgrounds (eyebrows, slider dots) |
+| Logo black | `#1F1716` | Text, the top bar, the footer and dark hero areas |
 
 All values are variables in `src/styles/index.css` (`--brand-red`, `--brand-red-deep`, `--brand-yellow`, `--brand-ink`). Change them there to restyle the whole site.
 
 The logo is used as the header mark, the favicon and the default social-share image (`og:image`).
+
+## Hosting on Vercel (preview and production)
+
+The project includes `vercel.json`. Vercel runs `npm run build`, which generates the sitemap, builds the app, and pre-renders the public pages, then serves `dist/`. Pre-rendered pages are served as static files; other routes fall back to the app.
+
+**1. Import the project**
+- In Vercel, choose **Add New → Project** and import the Git repository (or use `npx vercel` from the project folder).
+- Framework: Vite. Build command and output directory are read from `vercel.json`. Node 20 or newer is required (set in `package.json`).
+
+**2. Set environment variables** (Project → Settings → Environment Variables). Set the six Firebase values and the site URL for **Production**:
+- `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`
+- `VITE_SITE_URL`: `https://www.sarvodayacollege.org`
+- For **Preview** deployments, add `VITE_NOINDEX=true`. This adds `noindex` to every page and writes a `robots.txt` that disallows crawling, so preview links never appear in search results. Leave it unset for Production.
+- Values prefixed `VITE_` are public in the built site. Firebase web config is designed to be public; access is controlled by the security rules. Never add the service account key here.
+
+**3. Authorise the Vercel domains for sign-in.** Firebase blocks sign-in from domains that aren't listed. In the Firebase Console → **Authentication** → **Settings** → **Authorized domains**, add:
+- your preview domain, e.g. `sarvodaya-college-website-git-main-yourteam.vercel.app`
+- your production domain, e.g. `www.sarvodayacollege.org`
+- `localhost` is already listed for local testing.
+
+**4. Deploy.** Each push to a branch creates a preview deployment, and pushes to the production branch update the production site. Check the build log for the `[prerender] 41 pages` line.
+
+**5. Connect the domain.** For production, add `www.sarvodayacollege.org` under Settings → Domains, and follow Vercel's DNS instructions. Then add that domain to Firebase's authorised domains (step 3).
+
+**Firebase rules are not deployed by Vercel.** Keep using `firebase deploy --only firestore:rules,firestore:indexes,storage` after rule changes.
+
+**Preview checks:** open a preview URL and confirm:
+- `view-source:` shows `<meta name="robots" content="noindex, nofollow">`, and `/robots.txt` disallows all.
+- The sign-in page works (requires step 3).
+- Deep links such as `/programs/bca/sem-3` load directly, without a 404.

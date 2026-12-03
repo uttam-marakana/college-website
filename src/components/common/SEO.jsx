@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { site } from '../../config/site';
 
 const SITE_URL = (import.meta.env.VITE_SITE_URL || '').replace(/\/$/, '');
+// Set VITE_NOINDEX=true for preview deployments so search engines skip them.
+const NOINDEX_ALL = import.meta.env.VITE_NOINDEX === 'true';
 
 function setMeta(attr, key, content) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`);
@@ -26,7 +28,7 @@ export default function SEO({ title, description, path = '/', image, noindex = f
 
     document.title = fullTitle;
     setMeta('name', 'description', desc);
-    setMeta('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow');
+    setMeta('name', 'robots', noindex || NOINDEX_ALL ? 'noindex, nofollow' : 'index, follow');
     setMeta('property', 'og:title', fullTitle);
     setMeta('property', 'og:description', desc);
     setMeta('property', 'og:type', 'website');
