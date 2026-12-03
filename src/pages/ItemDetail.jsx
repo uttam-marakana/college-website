@@ -40,7 +40,7 @@ export default function ItemDetail({ collection, backTo, backLabel, fallback = [
       <section className="container section">
         <SEO title="Not available" noindex />
         <EmptyState title="Not available" text="This item could not be found or is not yet published." />
-        <p style={{ marginTop: 20 }}><Link className="card-link" to={backTo}>← Back to {backLabel}</Link></p>
+        <p style={{ marginTop: 16 }}><Link className="card-link" to={backTo}>← Back to {backLabel}</Link></p>
       </section>
     );
   }
@@ -57,13 +57,13 @@ export default function ItemDetail({ collection, backTo, backLabel, fallback = [
     : null;
 
   return (
-    <article className="container section" style={{ paddingTop: 48 }}>
+    <article className="container section" style={{ paddingTop: 32 }}>
       <SEO title={item.title} description={item.summary} path={`${backTo}/${item.id}`} />
       <Link className="card-link" to={backTo}>← Back to {backLabel}</Link>
       <Reveal>
-        <header style={{ margin: '20px 0 28px' }}>
+        <header style={{ margin: '16px 0 22px' }}>
           {date && <span className="meta">{date}</span>}
-          <h1 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)' }}>{item.title}</h1>
+          <h1 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.3rem)' }}>{item.title}</h1>
           {item.summary && item.body && <p className="lede">{item.summary}</p>}
         </header>
       </Reveal>

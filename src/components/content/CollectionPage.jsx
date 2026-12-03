@@ -40,7 +40,7 @@ export default function CollectionPage({
   return (
     <>
       <PageHero eyebrow={eyebrow} title={title} subtitle={subtitle} />
-      <section className="container section" style={{ paddingTop: 24 }}>
+      <section className="container section" style={{ paddingTop: 16 }}>
         {items === null && <p>Loading…</p>}
         {items?.length === 0 && (
           <Reveal><EmptyState title={emptyTitle} text={emptyText} /></Reveal>

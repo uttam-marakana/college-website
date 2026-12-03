@@ -8,7 +8,7 @@ export function GlassCard({ children, className = '', as: Tag = 'div', ...rest }
 
 export function SectionHeading({ eyebrow, title, text, align = 'left' }) {
   return (
-    <div style={{ textAlign: align, marginBottom: 36 }}>
+    <div style={{ textAlign: align, marginBottom: 26 }}>
       {eyebrow && <span className="eyebrow">{eyebrow}</span>}
       <h2>{title}</h2>
       {text && <p className="lede" style={{ marginInline: align === 'center' ? 'auto' : undefined }}>{text}</p>}

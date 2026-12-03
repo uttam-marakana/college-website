@@ -18,7 +18,7 @@ export default function InfoPage({ eyebrow, title, intro, sections, docCategory 
   return (
     <>
       <PageHero eyebrow={eyebrow} title={title} subtitle={intro} />
-      <section className="container section" style={{ paddingTop: 24 }}>
+      <section className="container section" style={{ paddingTop: 16 }}>
         <div className="grid">
           {sections.map((s, i) => (
             <Reveal key={s.title} delay={i * 0.06}>

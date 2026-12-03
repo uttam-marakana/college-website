@@ -11,6 +11,7 @@ import Login from '../pages/Login';
 import '../styles/pages.css';
 import '../styles/admin.css';
 import '../styles/sarvodaya.css';
+import '../styles/devices.css';
 
 // Public pages are imported directly so the pre-rendered HTML hydrates without a loading state.
 // Pages are small; only the admin CMS below is split into its own chunk.

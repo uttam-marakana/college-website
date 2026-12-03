@@ -13,7 +13,7 @@ export default function About() {
     <>
       <PageHero eyebrow="About" title={`About ${site.name}`} subtitle={site.tagline} />
 
-      <section className="container section" style={{ paddingTop: 24 }}>
+      <section className="container section" style={{ paddingTop: 16 }}>
         <div className="split">
           <Reveal>
             <SectionHeading eyebrow="Overview" title={`${site.name}, ${site.city}`} />

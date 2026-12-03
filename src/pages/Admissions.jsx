@@ -21,7 +21,7 @@ export default function Admissions() {
     <>
       <PageHero eyebrow="Admissions" title="Join Sarvodaya College" subtitle="A clear path from your first question to your first day on campus." />
 
-      <section className="container section" style={{ paddingTop: 24 }}>
+      <section className="container section" style={{ paddingTop: 16 }}>
         <Reveal><SectionHeading eyebrow="How to apply" title="Four simple steps" /></Reveal>
         <div className="grid">
           {steps.map((s, i) => (

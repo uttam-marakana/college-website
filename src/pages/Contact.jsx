@@ -17,7 +17,7 @@ export default function Contact() {
   return (
     <>
       <PageHero eyebrow="Contact" title="Send us an enquiry" subtitle="Tell us what you would like to know and our office will respond." />
-      <section className="container section" style={{ paddingTop: 24 }}>
+      <section className="container section" style={{ paddingTop: 16 }}>
         <div className="split">
           <Reveal>
             <GlassCard>

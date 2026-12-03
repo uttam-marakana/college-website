@@ -16,7 +16,7 @@ export default class ErrorBoundary extends Component {
     if (!this.state.hasError) return this.props.children;
     return (
       <main className="container section" role="alert">
-        <h1 style={{ fontSize: '2rem' }}>Something went wrong</h1>
+        <h1 style={{ fontSize: '1.6rem' }}>Something went wrong</h1>
         <p>Please refresh the page. If the problem continues, contact the college office.</p>
         <button className="btn btn-primary" onClick={() => window.location.reload()}>Refresh page</button>
       </main>

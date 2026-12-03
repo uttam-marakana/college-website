@@ -11,12 +11,12 @@ export default function Management() {
       <SEO title="Management desk" path="/management" />
       <PageHero eyebrow="Management" title="Management desk" subtitle="A message from the chairman and the Sarvodaya Educational Network." />
 
-      <section className="container section" style={{ paddingTop: 24 }}>
+      <section className="container section" style={{ paddingTop: 16 }}>
         <div className="split">
           <Reveal>
             <GlassCard>
               <span className="eyebrow">{m.chairmanRole}</span>
-              <h2 style={{ fontSize: '1.7rem' }}>{m.chairman}</h2>
+              <h2 style={{ fontSize: '1.3rem' }}>{m.chairman}</h2>
               <p>{m.qualifications}</p>
             </GlassCard>
           </Reveal>

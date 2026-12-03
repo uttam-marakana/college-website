@@ -269,3 +269,25 @@ The project includes `vercel.json`. Vercel runs `npm run build`, which generates
 - `view-source:` shows `<meta name="robots" content="noindex, nofollow">`, and `/robots.txt` disallows all.
 - The sign-in page works (requires step 3).
 - Deep links such as `/programs/bca/sem-3` load directly, without a 404.
+
+## Responsive layout
+
+Every public page and every admin screen is designed for phones (390px), tablets (768px) and desktops (1280px and wider).
+
+- **Public site:** the navigation becomes a menu below 1024px. Grids stack to one column on phones, the footer becomes two columns, and the hero slider adjusts its height.
+- **Admin:** below 1024px the sidebar becomes a top bar, with the section links in a horizontally scrolling row. Tables scroll sideways inside their own container, so the page itself never does.
+
+Checking responsive layouts: after `npm run build`, load each route at the three widths and confirm nothing extends beyond the screen. Tables and the sidebar's section list scroll within their own containers by design.
+
+## Device support
+
+| Device class | Width | Content container | Notes |
+|---|---|---|---|
+| Phones (iPhone, Android) | up to 767px | screen width minus 32px | One-column grids, full-width buttons, 44px touch targets, 16px form text (no iOS zoom), safe-area padding for notches and gesture bars |
+| Tablets (iPad, Android tablets) | 768px to 1023px | screen width minus 48px | Two-column grids, menu navigation, two-column statistics |
+| Small laptops | 1024px to 1279px | screen width minus 64px | Full navigation |
+| Desktop and large screens | 1280px and wider | 1440px maximum, centred | Full layout; admin shell also capped at 1440px |
+
+Layout rules live in `src/styles/devices.css`, which loads last. `viewport-fit=cover` is set in `index.html` so the safe-area padding takes effect on iPhones. Hero height uses the visible viewport (`svh`) so mobile address bars don't hide content.
+
+**Checks run:** the key public pages were loaded on iPhone 14, iPhone SE, Pixel 7, Galaxy S9+, iPad (gen 7), iPad Mini and iPad Pro 11 emulations. None overflow the screen, and all form text is 16px. Container widths were measured at 1280px, 1440px and 1920px.

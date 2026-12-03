@@ -14,7 +14,7 @@ export default function CourseDetail() {
       <section className="container section">
         <SEO title="Not available" noindex />
         <EmptyState title="Course not found" text="This course does not exist or is not yet published." />
-        <p style={{ marginTop: 20 }}><Link className="card-link" to="/programs">← Back to courses</Link></p>
+        <p style={{ marginTop: 16 }}><Link className="card-link" to="/programs">← Back to courses</Link></p>
       </section>
     );
   }
@@ -22,14 +22,14 @@ export default function CourseDetail() {
   const semesters = course.semesters ?? [];
 
   return (
-    <article className="container section" style={{ paddingTop: 48 }}>
+    <article className="container section" style={{ paddingTop: 32 }}>
       <SEO title={course.title} description={course.summary} path={`/programs/${course.id}`} />
       <Link className="card-link" to="/programs">← Back to courses</Link>
 
       <Reveal>
-        <header style={{ margin: '20px 0 28px' }}>
+        <header style={{ margin: '16px 0 22px' }}>
           <span className="meta">{course.degree} · {course.departmentName}</span>
-          <h1 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)' }}>{course.title}</h1>
+          <h1 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.3rem)' }}>{course.title}</h1>
           <p className="lede">{course.summary}</p>
         </header>
       </Reveal>
@@ -37,7 +37,7 @@ export default function CourseDetail() {
       <div className="split" style={{ alignItems: 'start' }}>
         <Reveal>
           <GlassCard>
-            <h2 style={{ fontSize: '1.5rem' }}>What you will learn</h2>
+            <h2 style={{ fontSize: '1.2rem' }}>What you will learn</h2>
             {course.learningOutcomes?.length ? (
               <ul className="check-list">
                 {course.learningOutcomes.map((o) => <li key={o}>{o}</li>)}

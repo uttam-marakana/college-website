@@ -43,7 +43,7 @@ export default function SemesterPage() {
       <section className="container section">
         <SEO title="Not available" noindex />
         <EmptyState title="Semester not found" text="This semester does not exist for this course." />
-        <p style={{ marginTop: 20 }}><Link className="card-link" to="/programs">← Back to courses</Link></p>
+        <p style={{ marginTop: 16 }}><Link className="card-link" to="/programs">← Back to courses</Link></p>
       </section>
     );
   }
@@ -51,21 +51,21 @@ export default function SemesterPage() {
   const path = `/programs/${course.id}/${sem.id}`;
 
   return (
-    <article className="container section" style={{ paddingTop: 48 }}>
+    <article className="container section" style={{ paddingTop: 32 }}>
       <SEO title={`${course.title}, ${sem.name}`} description={`${sem.name} of ${course.title}: subjects, languages used and where the skills help.`} path={path} />
       <Link className="card-link" to={`/programs/${course.id}`}>← Back to {course.title}</Link>
 
       <Reveal>
-        <header style={{ margin: '20px 0 28px' }}>
+        <header style={{ margin: '16px 0 22px' }}>
           <span className="meta">{course.degree} · {course.title}</span>
-          <h1 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)' }}>{sem.name}</h1>
+          <h1 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.3rem)' }}>{sem.name}</h1>
         </header>
       </Reveal>
 
       <div className="split" style={{ alignItems: 'start' }}>
         <Reveal>
           <GlassCard>
-            <h2 style={{ fontSize: '1.4rem' }}>Subjects</h2>
+            <h2 style={{ fontSize: '1.15rem' }}>Subjects</h2>
             <ul className="check-list">
               {sem.subjects.map((s) => <li key={s}>{s}</li>)}
             </ul>
@@ -77,7 +77,7 @@ export default function SemesterPage() {
             <div className="chips">
               {sem.languages.map((l) => <span key={l} className="chip">{l}</span>)}
             </div>
-            <h3 style={{ marginTop: 24 }}>Where these skills help</h3>
+            <h3 style={{ marginTop: 18 }}>Where these skills help</h3>
             <ul className="check-list">
               {sem.helpfulFor.map((h) => <li key={h}>{h}</li>)}
             </ul>

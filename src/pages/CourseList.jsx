@@ -11,7 +11,7 @@ export default function CourseList() {
   return (
     <>
       <PageHero eyebrow="Academics" title="Courses" subtitle="Bachelor's and master's programs in information technology and science." />
-      <section className="container section" style={{ paddingTop: 24 }}>
+      <section className="container section" style={{ paddingTop: 16 }}>
         {groups.length === 0 && (
           <Reveal><EmptyState title="Courses will be listed soon" text="Course details are published here once verified." /></Reveal>
         )}
