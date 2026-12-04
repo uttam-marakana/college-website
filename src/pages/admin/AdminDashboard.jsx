@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { collections } from '../../admin/schemas';
 import { listAdmin } from '../../services/admin';
 
-const keys = [...Object.keys(collections), 'enquiries'];
+const keys = [...Object.keys(collections).filter((k) => !collections[k].singleton), 'enquiries'];
 
 export default function AdminDashboard() {
   const [counts, setCounts] = useState(null);

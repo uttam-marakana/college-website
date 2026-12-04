@@ -1,6 +1,6 @@
 import { PageHero, GlassCard, SectionHeading, ToBeVerified } from '../components/common/UI';
 import Reveal from '../components/motion/Reveal';
-import { site } from '../config/site';
+import { useSettings } from '../components/common/SettingsContext';
 
 const sections = [
   { key: 'history', title: 'Our history' },
@@ -9,23 +9,24 @@ const sections = [
 ];
 
 export default function About() {
+  const settings = useSettings();
   return (
     <>
-      <PageHero eyebrow="About" title={`About ${site.name}`} subtitle={site.tagline} />
+      <PageHero eyebrow="About" title={`About ${settings.name}`} subtitle={settings.tagline} />
 
       <section className="container section" style={{ paddingTop: 16 }}>
         <div className="split">
           <Reveal>
-            <SectionHeading eyebrow="Overview" title={`${site.name}, ${site.city}`} />
-            <p>{site.overview}</p>
-            <p><strong>Affiliation:</strong> {site.affiliation}</p>
-            <p><strong>Address:</strong> {site.address}</p>
+            <SectionHeading eyebrow="Overview" title={`${settings.name}, ${settings.city}`} />
+            <p>{settings.overview}</p>
+            <p><strong>Affiliation:</strong> {settings.affiliation}</p>
+            <p><strong>Address:</strong> {settings.address}</p>
           </Reveal>
           <Reveal delay={0.1}>
             <GlassCard>
               <h3>Campus facilities</h3>
               <ul className="check-list">
-                {site.facilities.map((f) => <li key={f}>{f}</li>)}
+                {settings.facilities.map((f) => <li key={f}>{f}</li>)}
               </ul>
             </GlassCard>
           </Reveal>
@@ -38,7 +39,7 @@ export default function About() {
             <Reveal key={s.key} delay={i * 0.08}>
               <GlassCard>
                 <h3>{s.title}</h3>
-                <p>{site.about[s.key] ?? <ToBeVerified />}</p>
+                <p>{settings[s.key] ?? <ToBeVerified />}</p>
               </GlassCard>
             </Reveal>
           ))}
@@ -46,9 +47,9 @@ export default function About() {
       </section>
 
       <section className="container section">
-        <Reveal><SectionHeading eyebrow="Network" title="Sarvodaya campuses" text={site.management.network} /></Reveal>
+        <Reveal><SectionHeading eyebrow="Network" title="Sarvodaya campuses" text={settings.network} /></Reveal>
         <div className="grid">
-          {site.campuses.map((c, i) => (
+          {settings.campuses.map((c, i) => (
             <Reveal key={c.name} delay={i * 0.08}>
               <GlassCard>
                 <h3>{c.name}</h3>

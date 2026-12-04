@@ -4,7 +4,7 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { PageHero, GlassCard } from '../components/common/UI';
 import Reveal from '../components/motion/Reveal';
-import { site } from '../config/site';
+import { useSettings } from '../components/common/SettingsContext';
 
 const schema = Yup.object({
   name: Yup.string().trim().min(2, 'Please enter your name').required('Name is required'),
@@ -14,6 +14,7 @@ const schema = Yup.object({
 });
 
 export default function Contact() {
+  const settings = useSettings();
   return (
     <>
       <PageHero eyebrow="Contact" title="Send us an enquiry" subtitle="Tell us what you would like to know and our office will respond." />
@@ -22,17 +23,17 @@ export default function Contact() {
           <Reveal>
             <GlassCard>
               <h3>Reach the college</h3>
-              <p>Phone: {site.phone}</p>
-              <p>Mobile: {site.mobile}</p>
-              <p>Email: {site.email}</p>
-              <p style={{ margin: 0 }}>Address: {site.address}</p>
+              <p>Phone: {settings.phone}</p>
+              <p>Mobile: {settings.mobile}</p>
+              <p>Email: {settings.email}</p>
+              <p style={{ margin: 0 }}>Address: {settings.address}</p>
             </GlassCard>
           </Reveal>
           <Reveal delay={0.05}>
             <iframe
               className="map-frame"
               title="Map showing Sarvodaya College, Rājkot"
-              src={site.mapEmbed}
+              src={settings.mapEmbed}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
             />

@@ -68,3 +68,14 @@ export async function fetchSlides(max = 10) {
   const snap = await getDocs(q);
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
+
+// Saved site settings (one document). Resolves to null when none are saved or Firebase is not configured.
+export async function fetchSettings() {
+  if (!db) return null;
+  try {
+    const snap = await getDoc(doc(db, 'siteSettings', 'main'));
+    return snap.exists() ? snap.data() : null;
+  } catch {
+    return null;
+  }
+}

@@ -19,7 +19,7 @@ export default function AdminLayout() {
         <nav aria-label="Admin sections">
           <NavLink end to="/admin">Dashboard</NavLink>
           {Object.entries(collections).map(([key, c]) => (
-            <NavLink key={key} to={`/admin/${key}`}>{c.label}</NavLink>
+            <NavLink key={key} to={c.singleton ? `/admin/${key}/main` : `/admin/${key}`}>{c.label}</NavLink>
           ))}
           <NavLink to="/admin/enquiries">Enquiries</NavLink>
         </nav>

@@ -17,6 +17,7 @@ export default function AdminList() {
   }, [cfg, load]);
 
   if (!cfg) return <Navigate to="/admin" replace />;
+  if (cfg.singleton) return <Navigate to={`/admin/${name}/main`} replace />;
 
   async function remove(id, title) {
     if (!window.confirm(`Delete "${title}"? This cannot be undone.`)) return;

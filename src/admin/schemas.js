@@ -28,8 +28,41 @@ const syllabusFields = [
   { name: 'url', label: 'PDF link (https://...)', type: 'url', required: true },
 ];
 
+// Institutional details, edited on one page (a single document). Empty fields keep the built-in value.
+const settingsFields = [
+  { name: 'name', label: 'College name', type: 'text', required: true },
+  { name: 'tagline', label: 'Tagline', type: 'text' },
+  { name: 'affiliation', label: 'Affiliation (university)', type: 'text' },
+  { name: 'city', label: 'City', type: 'text' },
+  { name: 'state', label: 'State', type: 'text' },
+  { name: 'description', label: 'Short description (footer and search results)', type: 'textarea' },
+  { name: 'address', label: 'Address', type: 'textarea' },
+  { name: 'phone', label: 'Phone', type: 'text' },
+  { name: 'mobile', label: 'Mobile', type: 'text' },
+  { name: 'email', label: 'Email', type: 'text' },
+  { name: 'mapEmbed', label: 'Map embed link (Google Maps "Embed a map" address)', type: 'url' },
+  { name: 'overview', label: 'About overview', type: 'textarea' },
+  { name: 'facilities', label: 'Campus facilities (one per line)', type: 'lines' },
+  { name: 'campuses', label: 'Campuses', type: 'repeater', addLabel: 'Add campus', itemFields: [
+    { name: 'name', label: 'Campus name', type: 'text', required: true },
+    { name: 'address', label: 'Address', type: 'textarea', required: true },
+  ] },
+  { name: 'social', label: 'Social media links', type: 'repeater', addLabel: 'Add link', itemFields: [
+    { name: 'label', label: 'Name (e.g. Facebook)', type: 'text', required: true },
+    { name: 'url', label: 'Link (https://...)', type: 'url', required: true },
+  ] },
+  { name: 'chairman', label: 'Chairman name', type: 'text' },
+  { name: 'chairmanRole', label: 'Chairman title', type: 'text' },
+  { name: 'qualifications', label: 'Chairman qualifications', type: 'text' },
+  { name: 'network', label: 'Network description', type: 'textarea' },
+  { name: 'history', label: 'Our history', type: 'textarea' },
+  { name: 'mission', label: 'Mission', type: 'textarea' },
+  { name: 'vision', label: 'Vision', type: 'textarea' },
+];
+
 // One entry per managed Firestore collection. The admin editor and validation are generated from this.
 export const collections = {
+  siteSettings: { label: 'Site settings', singleton: true, fields: settingsFields },
   programs: {
     label: 'Courses',
     fields: [
@@ -154,9 +187,9 @@ function shapeFor(fields) {
 }
 
 // Builds the Yup schema for a collection's fields, plus the status.
-export function buildSchema(fields) {
+export function buildSchema(fields, { withStatus = true } = {}) {
   return Yup.object({
     ...shapeFor(fields),
-    status: Yup.string().oneOf(STATUSES, 'Choose a status').required(),
+    ...(withStatus ? { status: Yup.string().oneOf(STATUSES, 'Choose a status').required() } : {}),
   });
 }

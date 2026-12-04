@@ -4,24 +4,24 @@ import Reveal from '../components/motion/Reveal';
 import HeroCarousel from '../components/home/HeroCarousel';
 import ContentCard from '../components/content/ContentCard';
 import { GlassCard, SectionHeading, EmptyState } from '../components/common/UI';
-import { site } from '../config/site';
 import { departments } from '../data/academics';
+import { useSettings } from '../components/common/SettingsContext';
 import useCourses from '../hooks/useCourses';
 import useSlides from '../hooks/useSlides';
 import { fetchPublished } from '../services/content';
 
-const statsFor = (courseCount) => [
-  { label: 'Affiliation', value: site.affiliation },
+const statsFor = (courseCount, affiliation) => [
+  { label: 'Affiliation', value: affiliation },
   { label: 'Departments', value: String(departments.length) },
   { label: 'Courses', value: String(courseCount) },
   { label: 'Campus', value: 'Free Wi-Fi' },
 ];
 
-const helpCards = [
+const helpCardsFor = (address) => [
   { title: 'Explore courses', text: 'Browse programs in IT and Science, with syllabus details where published.', to: '/programs' },
   { title: 'Admissions', text: 'Learn how to apply and send us your questions.', to: '/admissions' },
   { title: 'Student Corner', text: 'Support services, clubs and how to raise a concern.', to: '/students' },
-  { title: 'Visit us', text: `${site.address}`, to: '/contact' },
+  { title: 'Visit us', text: address, to: '/contact' },
 ];
 
 function useCollection(name) {
@@ -49,8 +49,9 @@ function ContentStrip({ name, base, emptyTitle, emptyText }) {
 
 export default function Home() {
   const courses = useCourses();
+  const settings = useSettings();
   const slides = useSlides();
-  const stats = statsFor(courses.length);
+  const stats = statsFor(courses.length, settings.affiliation);
   return (
     <>
       <HeroCarousel slides={slides} />
@@ -72,14 +73,14 @@ export default function Home() {
         <div className="split">
           <Reveal>
             <SectionHeading eyebrow="Who we are" title="A campus built for learning" />
-            <p>{site.overview}</p>
+            <p>{settings.overview}</p>
             <Link className="card-link" to="/about">Read more about the college →</Link>
           </Reveal>
           <Reveal delay={0.1}>
             <GlassCard>
               <h3>Campus facilities</h3>
               <ul className="check-list">
-                {site.facilities.map((f) => <li key={f}>{f}</li>)}
+                {settings.facilities.map((f) => <li key={f}>{f}</li>)}
               </ul>
             </GlassCard>
           </Reveal>
@@ -89,7 +90,7 @@ export default function Home() {
       <section className="container section">
         <Reveal><SectionHeading eyebrow="How we can help" title="Find what you need" /></Reveal>
         <div className="grid">
-          {helpCards.map((c, i) => (
+          {helpCardsFor(settings.address).map((c, i) => (
             <Reveal key={c.title} delay={i * 0.08}>
               <GlassCard as={Link} to={c.to} className="link-card">
                 <h3>{c.title}</h3>
@@ -106,7 +107,7 @@ export default function Home() {
           <figure className="quote-band">
             <blockquote>“A child is said to be the future of the nation.”</blockquote>
             <figcaption>
-              {site.management.chairman}, {site.management.chairmanRole}
+              {settings.chairman}, {settings.chairmanRole}
             </figcaption>
           </figure>
         </Reveal>

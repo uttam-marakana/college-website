@@ -37,6 +37,12 @@ service cloud.firestore {
     }
 
     // Public site content: visitors read published items only; admins read drafts and write everything.
+    // Site settings: public read, admins write. Empty fields fall back to built-in values in the app.
+    match /siteSettings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /{collectionName}/{id} {
       allow read: if collectionName in ['programs', 'departments', 'faculty', 'notices', 'news', 'events',
                                          'research', 'alumni', 'careers', 'gallery', 'documents', 'slides']

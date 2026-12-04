@@ -323,3 +323,20 @@ firebase deploy --only firestore:rules,firestore:indexes
 If a list fails with "The query requires an index", open the link in the error message, or wait a few minutes after deploying.
 
 **Checks:** the unit tests cover the course form round trip (BCA semesters, outcomes and syllabus come back unchanged), the validation of semester ids, syllabus links, and slide order, and the rules for empty entries. The browser checks cover navigation and course pages without Firebase.
+
+## Site settings (step 1 of moving the site into the admin)
+
+**Admin → Site settings** edits the institutional details, stored as one document (`siteSettings/main`):
+- College name, tagline, affiliation, city, state, and short description
+- Address, phone, mobile, email, and the map embed link
+- About: overview, mission, vision, history, and the campus facilities list (one per line)
+- Campuses and social media links (each is a repeating list)
+- Chairman's name, title, qualifications, and the network description
+
+**How it works**
+- The form opens pre-filled with the current values, so staff edit rather than retype.
+- Empty fields keep the built-in value in `src/config/site.js`. A blank phone number can't remove the college's details.
+- The header, footer, homepage, About, Contact, and Management pages read these settings.
+- Public reads are allowed by the security rules; only admins can write.
+
+**Still in code after step 1:** navigation menu, footer link lists, page titles and search-engine descriptions (`src/config/seo.js`, `SEO.jsx`), homepage text blocks, the chairman's message summary, admissions steps and wording, empty-state messages, and the course and department catalogues (step 4 onward).

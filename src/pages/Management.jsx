@@ -1,11 +1,17 @@
 import { PageHero, GlassCard, SectionHeading } from '../components/common/UI';
 import Reveal from '../components/motion/Reveal';
 import SEO from '../components/common/SEO';
-import { site } from '../config/site';
+import { useSettings } from '../components/common/SettingsContext';
 
 // The chairman's message is summarised here in our own words. Use the full text only with the chairman's approval.
 export default function Management() {
-  const m = site.management;
+  const settings = useSettings();
+  const m = {
+    chairman: settings.chairman,
+    chairmanRole: settings.chairmanRole,
+    qualifications: settings.qualifications,
+    network: settings.network,
+  };
   return (
     <>
       <SEO title="Management desk" path="/management" />
@@ -46,7 +52,7 @@ export default function Management() {
       <section className="container section">
         <Reveal><SectionHeading eyebrow="Network" title="Sarvodaya campuses in Rājkot" text={m.network} /></Reveal>
         <div className="grid">
-          {site.campuses.map((c, i) => (
+          {settings.campuses.map((c, i) => (
             <Reveal key={c.name} delay={i * 0.08}>
               <GlassCard>
                 <h3>{c.name}</h3>

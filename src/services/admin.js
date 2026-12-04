@@ -26,6 +26,13 @@ export async function getAdmin(name, id) {
 // so public ordering stays stable across later edits.
 export async function saveItem(name, id, values) {
   const { id: _ignored, createdAt, updatedAt, ...data } = values;
+
+  // Site settings is one document, saved by merging so unrelated fields are kept.
+  if (name === 'siteSettings') {
+    await setDoc(doc(db, 'siteSettings', 'main'), { ...data, updatedAt: serverTimestamp() }, { merge: true });
+    return 'main';
+  }
+
   const payload = { ...data, updatedAt: serverTimestamp() };
   if (data.status === 'published' && !data.publishedAt) {
     payload.publishedAt = serverTimestamp();

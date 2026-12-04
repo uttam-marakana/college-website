@@ -4,6 +4,7 @@ import { prerender } from 'react-dom/static';
 import { StaticRouter } from 'react-router-dom/server';
 import App from './app/App';
 import ErrorBoundary from './components/common/ErrorBoundary';
+import { SettingsProvider } from './components/common/SettingsContext';
 import { seoRoutes } from './config/seo';
 import { site } from './config/site';
 import { programs, departments } from './data/academics';
@@ -34,7 +35,9 @@ export async function renderPage(url) {
     <StrictMode>
       <ErrorBoundary>
         <StaticRouter location={url}>
-          <App />
+          <SettingsProvider>
+            <App />
+          </SettingsProvider>
         </StaticRouter>
       </ErrorBoundary>
     </StrictMode>,

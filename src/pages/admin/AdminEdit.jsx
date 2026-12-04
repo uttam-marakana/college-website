@@ -4,6 +4,7 @@ import { Formik, Form, Field, ErrorMessage, useFormikContext } from 'formik';
 import { collections, buildSchema, IMAGE_TYPES, PDF_TYPES, MAX_UPLOAD_BYTES } from '../../admin/schemas';
 import { blankForm, blankItem, toFormValues, toPayload } from '../../admin/transform';
 import { getAdmin, saveItem, uploadFile } from '../../services/admin';
+import { defaultSettings, mergeSettings } from '../../config/settings';
 
 export default function AdminEdit() {
   const { collection: name, id } = useParams();
@@ -20,9 +21,16 @@ export default function AdminEdit() {
       return;
     }
     getAdmin(name, id)
-      .then((data) => setInitial(data
-        ? { ...toFormValues(cfg.fields, data), publishedAt: data.publishedAt }
-        : false))
+      .then((data) => {
+        // Site settings open pre-filled with the current values, so staff edit rather than retype.
+        if (cfg.singleton) {
+          setInitial(toFormValues(cfg.fields, mergeSettings(data)));
+        } else if (data) {
+          setInitial({ ...toFormValues(cfg.fields, data), publishedAt: data.publishedAt });
+        } else {
+          setInitial(false);
+        }
+      })
       .catch(() => setInitial(false));
   }, [name, id, cfg, isNew]);
 
@@ -35,19 +43,19 @@ export default function AdminEdit() {
   return (
     <>
       <div className="admin-head">
-        <h1>{isNew ? `New ${cfg.label.toLowerCase().replace(/s$/, '')}` : 'Edit item'}</h1>
-        <Link to={`/admin/${name}`}>← Back to the list</Link>
+        <h1>{cfg.singleton ? cfg.label : isNew ? `New ${cfg.label.toLowerCase().replace(/s$/, '')}` : 'Edit item'}</h1>
+        {!cfg.singleton && <Link to={`/admin/${name}`}>← Back to the list</Link>}
       </div>
       <Formik
         initialValues={initial}
-        validationSchema={buildSchema(cfg.fields)}
+        validationSchema={buildSchema(cfg.fields, { withStatus: !cfg.singleton })}
         onSubmit={async (values, { setSubmitting }) => {
           setError('');
           try {
             const extra = values.publishedAt ? { publishedAt: values.publishedAt } : {};
             await saveItem(name, isNew ? null : id, {
               ...toPayload(cfg.fields, values),
-              status: values.status,
+              ...(cfg.singleton ? {} : { status: values.status }),
               ...extra,
             });
             navigate(`/admin/${name}`);
@@ -60,14 +68,16 @@ export default function AdminEdit() {
         {({ isSubmitting }) => (
           <Form className="admin-form" noValidate>
             {cfg.fields.map((f) => <FieldInput key={f.name} field={f} />)}
-            <div className="field">
-              <label htmlFor="status">Status</label>
-              <Field as="select" id="status" name="status">
-                <option value="draft">Draft (hidden from the public site)</option>
-                <option value="published">Published</option>
-              </Field>
-              <ErrorMessage name="status" component="div" className="field-error" />
-            </div>
+            {!cfg.singleton && (
+              <div className="field">
+                <label htmlFor="status">Status</label>
+                <Field as="select" id="status" name="status">
+                  <option value="draft">Draft (hidden from the public site)</option>
+                  <option value="published">Published</option>
+                </Field>
+                <ErrorMessage name="status" component="div" className="field-error" />
+              </div>
+            )}
             {error && <p role="alert" className="form-status err">{error}</p>}
             <div className="admin-actions">
               <button className="btn btn-primary" type="submit" disabled={isSubmitting}>
