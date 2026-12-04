@@ -53,10 +53,10 @@ export default function AdminList() {
             <tbody>
               {items.map((item) => (
                 <tr key={item.id}>
-                  <td>{item.title}</td>
-                  <td><span className={`pill ${item.status}`}>{item.status}</span></td>
-                  <td>{formatDate(item.updatedAt) ?? '–'}</td>
-                  <td className="row-actions">
+                  <td data-label="Title">{item.title}</td>
+                  <td data-label="Status"><span className={`pill ${item.status}`}>{item.status}</span></td>
+                  <td data-label="Last updated">{formatDate(item.updatedAt) ?? '–'}</td>
+                  <td data-label="" className="row-actions">
                     <Link to={`/admin/${name}/${item.id}`}>Edit</Link>
                     <button className="link-btn danger" onClick={() => remove(item.id, item.title)}>Delete</button>
                   </td>

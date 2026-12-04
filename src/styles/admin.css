@@ -1,28 +1,36 @@
-/* Admin CMS styles. Uses the same tokens as the public site. */
+/* Admin CMS layout.
+   Desktop (above 1024px): fixed sidebar beside the content.
+   Tablet and phone (1024px and below): top bar, with the sidebar as a drawer.
+   Phone (760px and below): lists become stacked cards, and form actions stick to the bottom. */
 
-.admin-shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+.admin-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+
 .admin-sidebar {
-  position: sticky; top: 0; height: 100vh; padding: 24px;
-  display: flex; flex-direction: column; gap: 24px;
+  position: sticky; top: 0; height: 100vh; min-width: 0;
+  display: flex; flex-direction: column; gap: 18px; padding: 22px 16px;
   background: var(--glass-strong); border-right: 1px solid rgba(31, 23, 22, .08);
+  overflow-y: auto; z-index: 40;
 }
-.admin-brand { font-size: 1.05rem; }
-.admin-sidebar nav { display: grid; gap: 4px; }
-.admin-sidebar nav a {
-  padding: 10px 12px; border-radius: 10px; color: var(--ink); font-weight: 500; font-size: .95rem;
-}
-.admin-sidebar nav a:hover, .admin-sidebar nav a.active { background: #fff; }
+.admin-sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px; }
+.admin-close { display: none; }
+.admin-brand { font-size: 1rem; }
+.admin-nav { display: grid; gap: 2px; }
+.admin-nav a { padding: 9px 12px; border-radius: 10px; color: var(--ink); font-weight: 500; font-size: .92rem; }
+.admin-nav a:hover { background: #fff; }
+.admin-nav a.active { background: #fff; box-shadow: inset 3px 0 0 var(--accent); }
 .admin-foot { margin-top: auto; display: grid; gap: 10px; }
-.admin-foot a { color: var(--muted); font-size: .95rem; }
-.admin-main { padding: 28px clamp(18px, 3vw, 36px); min-width: 0; max-width: 100%; }
-.admin-head {
-  display: flex; justify-content: space-between; align-items: center;
-  gap: 16px; margin-bottom: 24px; flex-wrap: wrap;
-}
+.admin-foot a { color: var(--muted); font-size: .9rem; padding: 0 12px; }
+
+.admin-topbar, .admin-backdrop { display: none; }
+.admin-main { padding: 28px clamp(18px, 3vw, 40px); min-width: 0; max-width: 100%; }
+
+.admin-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
 .admin-head h1 { font-size: 1.5rem; margin-bottom: 2px; }
-.admin-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
-.admin-card { padding: 16px; display: grid; gap: 4px; }
-.admin-card span { color: var(--muted); font-size: .9rem; }
+.admin-head p { margin-bottom: 0; }
+
+.admin-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+.admin-card { padding: 16px; display: grid; gap: 4px; align-content: start; }
+.admin-card span { color: var(--muted); font-size: .88rem; }
 .admin-card strong { font-size: 1.6rem; line-height: 1; }
 .admin-card small { color: var(--muted); }
 .admin-card a { color: var(--accent); font-weight: 600; margin-top: 6px; }
@@ -36,77 +44,130 @@
   padding: 10px 12px; text-align: left; vertical-align: top;
   border-bottom: 1px solid rgba(31, 23, 22, .07); font-size: .88rem;
 }
-.admin-table th { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-.message-cell { max-width: 360px; color: var(--muted); }
+.admin-table th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.message-cell { min-width: 220px; max-width: 360px; color: var(--muted); }
 .row-actions { display: flex; gap: 14px; align-items: center; }
-.pill { padding: 4px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; background: #F3EBE8; }
+.pill { padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; background: #f3ebe8; }
 .pill.published { background: #dcf5e6; color: #137a3e; }
 .pill.draft { background: #fff1d6; color: #8a5a00; }
-.status-select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(31, 23, 22, .15); }
+.status-select { font: inherit; padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(31, 23, 22, .15); }
 
-.link-btn {
-  background: none; border: 0; padding: 0; font: inherit; color: var(--accent);
-  cursor: pointer; font-weight: 600;
-}
+.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; font-weight: 600; }
 .link-btn.danger { color: #c0342b; }
 
 .admin-form {
   display: grid; gap: 14px; max-width: 760px; padding: 20px;
   background: var(--glass-strong); border: 1px solid var(--glass-border); border-radius: var(--radius);
 }
-.admin-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-.upload-preview { width: 220px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); }
+.admin-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.upload-preview { width: 220px; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); }
 
 .admin-login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
 .admin-login-card { padding: 28px; width: min(100%, 420px); display: grid; gap: 12px; }
 .admin-status { padding: 64px 24px; text-align: center; display: grid; gap: 16px; justify-items: center; }
 
-/* Tablets and phones: the sidebar becomes a top bar with a horizontally scrolling section list */
-@media (max-width: 1024px) {
-  .admin-shell { grid-template-columns: minmax(0, 1fr); }
-  .admin-sidebar {
-    min-width: 0; max-width: 100%;
-    position: sticky; top: 0; z-index: 20; height: auto; padding: 12px 16px;
-    flex-direction: row; align-items: center; gap: 12px; flex-wrap: wrap;
-    border-right: 0; border-bottom: 1px solid rgba(31, 23, 22, .08);
-  }
-  .admin-sidebar nav {
-    order: 3; flex: 1 1 100%; min-width: 0; display: flex; gap: 6px; overflow-x: auto;
-    padding-bottom: 4px; scrollbar-width: thin;
-  }
-  .admin-sidebar nav a { white-space: nowrap; padding: 7px 12px; font-size: .88rem; }
-  .admin-foot { margin-top: 0; margin-left: auto; display: flex; align-items: center; gap: 10px; }
-  .admin-foot .btn { padding: 7px 14px; font-size: .88rem; }
-  .admin-brand { font-size: .95rem; }
-}
-@media (max-width: 760px) {
-  .admin-main { padding: 20px 16px; }
-  .admin-head { align-items: flex-start; }
-  .admin-head h1 { font-size: 1.35rem; }
-  .admin-cards { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-  .admin-form { padding: 16px; }
-  .admin-actions .btn { width: 100%; }
-  .admin-login-card { padding: 22px; }
-  .table-wrap { margin-inline: -4px; }
-  .admin-table { min-width: 520px; }
-}
-@media (max-width: 480px) {
-  .admin-foot { width: 100%; justify-content: space-between; }
-  .admin-cards { grid-template-columns: 1fr 1fr; }
-  .row-actions { flex-wrap: wrap; gap: 8px 12px; }
-}
-
 /* Dropdowns in forms match the text inputs */
 .admin-form select, .field select {
-  font: inherit; padding: 12px 14px; border-radius: var(--radius-sm);
+  font: inherit; padding: 10px 12px; border-radius: var(--radius-sm);
   border: 1px solid rgba(31, 23, 22, .15); background: var(--glass-strong); color: var(--ink);
 }
 
-/* Readable message column in tables, and a compact admin top bar on phones */
+/* Readable message column in tables */
 .message-cell { min-width: 220px; }
-@media (max-width: 480px) {
-  .admin-sidebar { padding: 10px 12px; gap: 8px; }
-  .admin-foot { width: 100%; justify-content: space-between; }
-  .admin-foot a { font-size: .85rem; }
-  .admin-main { padding: 16px 12px; }
+
+/* ----- Tablet and phone: drawer menu ----- */
+@media (max-width: 1024px) {
+  .admin-shell { grid-template-columns: minmax(0, 1fr); }
+
+  .admin-topbar {
+    display: flex; position: sticky; top: 0; z-index: 30; align-items: center; gap: 12px;
+    padding: 10px 16px; min-height: 56px;
+    background: #FFFBF9; border-bottom: 1px solid rgba(31, 23, 22, .08);
+    padding-top: max(10px, env(safe-area-inset-top, 0px));
+  }
+  .admin-menu-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: 12px; cursor: pointer;
+    border: 1px solid rgba(31, 23, 22, .12); background: #fff; font-size: 1.2rem; color: var(--ink);
+  }
+
+  .admin-sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; height: 100vh; height: 100dvh;
+    width: min(300px, 86vw); max-width: 86vw;
+    padding: max(20px, env(safe-area-inset-top, 0px)) 16px max(20px, env(safe-area-inset-bottom, 0px));
+    transform: translateX(-104%); visibility: hidden;
+    transition: transform .25s ease, visibility .25s ease;
+    background: #FFFBF9; box-shadow: var(--shadow);
+  }
+  .admin-sidebar.open { transform: none; visibility: visible; }
+  .admin-close { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; border: 1px solid rgba(31, 23, 22, .12); background: #fff; font-size: 1.4rem; cursor: pointer; color: var(--ink); }
+
+  .admin-backdrop {
+    display: block; position: fixed; inset: 0; z-index: 35;
+    background: rgba(31, 23, 22, .45); opacity: 0; pointer-events: none; transition: opacity .25s ease;
+  }
+  .admin-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .admin-nav a { min-height: 44px; display: flex; align-items: center; }
+  .admin-main { padding: 24px clamp(16px, 3vw, 28px); }
+  .admin-cards { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 }
+
+/* ----- Phone: stacked layouts ----- */
+@media (max-width: 760px) {
+  .admin-main { padding: 16px 14px 24px; }
+  .admin-head { align-items: flex-start; gap: 10px; margin-bottom: 16px; }
+  .admin-head h1 { font-size: 1.3rem; }
+
+  .admin-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .admin-card { padding: 14px; }
+  .admin-card strong { font-size: 1.4rem; }
+
+  /* Tables become one card per row, with each field labelled */
+  .admin-table { min-width: 0; background: transparent; }
+  .admin-table thead { display: none; }
+  .admin-table, .admin-table tbody { display: block; width: 100%; }
+  .admin-table tr {
+    display: grid; gap: 6px; padding: 12px 14px; margin-bottom: 10px;
+    background: var(--glass-strong); border: 1px solid rgba(31, 23, 22, .1); border-radius: var(--radius-sm);
+  }
+  .admin-table td { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 0; padding: 2px 0; text-align: right; font-size: .9rem; }
+  .admin-table td::before { content: attr(data-label); color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; text-align: left; }
+  .admin-table td[data-label=""]::before { display: none; }
+  .admin-table td.row-actions { justify-content: flex-end; padding-top: 8px; margin-top: 4px; border-top: 1px solid rgba(31, 23, 22, .08); }
+  .message-cell { max-width: none; min-width: 0; text-align: right; }
+
+  .admin-form { padding: 16px; gap: 12px; }
+  /* Save and cancel stay visible while scrolling a long form */
+  .admin-form .admin-actions {
+    position: sticky; bottom: 0; z-index: 5; margin: 0 -16px -16px; padding: 12px 16px;
+    background: #FFFBF9; border-top: 1px solid rgba(31, 23, 22, .08);
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+  .admin-actions .btn { flex: 1 1 0; }
+  .upload-preview { width: 100%; }
+  .admin-login-card { padding: 22px; }
+}
+
+@media (max-width: 380px) {
+  .admin-cards { grid-template-columns: 1fr; }
+}
+
+/* ----- Touch devices: 44px touch targets and 16px form text (no iOS zoom) ----- */
+@media (pointer: coarse) {
+  .admin-nav a, .btn, .link-btn, .status-select, .admin-menu-btn, .admin-close { min-height: 44px; }
+  .link-btn { display: inline-flex; align-items: center; }
+  .admin-form input, .admin-form select, .admin-form textarea, .field input, .field textarea, .field select, .status-select {
+    font-size: 16px !important; min-height: 44px;
+  }
+}
+
+/* Form fields never wider than their container */
+.admin-form input, .admin-form textarea, .admin-form select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+
+/* Repeated entries (semesters, syllabus PDFs, campuses, social links) */
+.repeater { border: 1px solid rgba(31, 23, 22, .12); border-radius: var(--radius-sm); padding: 12px 14px; margin: 0; display: grid; gap: 12px; min-width: 0; }
+.repeater legend { font-weight: 600; padding: 0 6px; }
+.repeater-item { border-top: 1px dashed rgba(31, 23, 22, .15); padding-top: 12px; display: grid; gap: 10px; }
+.repeater-head { display: flex; justify-content: space-between; align-items: center; }

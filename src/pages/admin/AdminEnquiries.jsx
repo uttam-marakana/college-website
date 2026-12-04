@@ -46,14 +46,14 @@ export default function AdminEnquiries() {
             <tbody>
               {items.map((e) => (
                 <tr key={e.id}>
-                  <td>{formatDate(e.createdAt) ?? '–'}</td>
-                  <td>{e.name}</td>
-                  <td>
+                  <td data-label="Received">{formatDate(e.createdAt) ?? '–'}</td>
+                  <td data-label="Name">{e.name}</td>
+                  <td data-label="Contact">
                     <a href={`mailto:${e.email}`}>{e.email}</a>
                     {e.phone && <div>{e.phone}</div>}
                   </td>
-                  <td className="message-cell">{e.message}</td>
-                  <td>
+                  <td data-label="Message" className="message-cell">{e.message}</td>
+                  <td data-label="Status">
                     <label className="sr-only" htmlFor={`st-${e.id}`}>Status for {e.name}</label>
                     <select
                       id={`st-${e.id}`}

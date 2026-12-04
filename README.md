@@ -340,3 +340,12 @@ If a list fails with "The query requires an index", open the link in the error m
 - Public reads are allowed by the security rules; only admins can write.
 
 **Still in code after step 1:** navigation menu, footer link lists, page titles and search-engine descriptions (`src/config/seo.js`, `SEO.jsx`), homepage text blocks, the chairman's message summary, admissions steps and wording, empty-state messages, and the course and department catalogues (step 4 onward).
+
+## Admin layout: responsive and drawer menu
+
+- **Desktop (above 1024px):** a fixed sidebar beside the content.
+- **Tablet and phone (1024px and below):** a top bar with a menu button. The sidebar opens as a drawer. It closes when you choose a section, tap outside it, press Escape, or tap its × button. While it's open, the page behind it can't scroll.
+- **Phone (760px and below):** lists show each record as a card with labelled fields, instead of a table. On the edit form, Save and Cancel stay visible at the bottom while you scroll.
+- **Touch devices:** buttons and menu items are at least 44px, and form text is 16px so iPhones don't zoom in when a field is tapped.
+
+The drawer and its layouts were checked at 390px, 768px and 1280px: 28 checks on opening, closing, scroll locking and navigation, plus overflow checks on every admin screen.
