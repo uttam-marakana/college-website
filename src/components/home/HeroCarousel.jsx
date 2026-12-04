@@ -26,7 +26,7 @@ export default function HeroCarousel({ slides }) {
         const Heading = i === 0 ? 'h1' : 'h2';
         return (
           <div
-            key={s.title}
+            key={i}
             className={`slide ${active ? 'is-active' : ''}`}
             role="group"
             aria-roledescription="slide"
@@ -53,7 +53,7 @@ export default function HeroCarousel({ slides }) {
         <button className="slider-btn" onClick={() => go(index - 1)} aria-label="Previous slide">‹</button>
         {slides.map((s, i) => (
           <button
-            key={s.title}
+            key={i}
             className={`dot ${i === index ? 'active' : ''}`}
             onClick={() => go(i)}
             aria-label={`Show slide ${i + 1}`}

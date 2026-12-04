@@ -39,10 +39,10 @@ service cloud.firestore {
     // Public site content: visitors read published items only; admins read drafts and write everything.
     match /{collectionName}/{id} {
       allow read: if collectionName in ['programs', 'departments', 'faculty', 'notices', 'news', 'events',
-                                         'research', 'alumni', 'careers', 'gallery', 'documents']
+                                         'research', 'alumni', 'careers', 'gallery', 'documents', 'slides']
                   && (resource.data.status == 'published' || isAdmin());
       allow write: if collectionName in ['programs', 'departments', 'faculty', 'notices', 'news', 'events',
-                                          'research', 'alumni', 'careers', 'gallery', 'documents']
+                                          'research', 'alumni', 'careers', 'gallery', 'documents', 'slides']
                    && isAdmin();
     }
   }

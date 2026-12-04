@@ -72,6 +72,14 @@ export default function ItemDetail({ collection, backTo, backLabel, fallback = N
         </header>
       </Reveal>
 
+      {item.imageUrl && (
+        <Reveal>
+          <figure className="detail-figure">
+            <img src={item.imageUrl} alt={item.imageAlt ?? ''} />
+          </figure>
+        </Reveal>
+      )}
+
       <div className="split" style={{ alignItems: 'start' }}>
         <Reveal>
           <GlassCard className="detail-body">

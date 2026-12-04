@@ -5,6 +5,7 @@ export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const PDF_TYPES = ['application/pdf'];
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 export const STATUSES = ['draft', 'published'];
+export const SEMESTER_ID = /^sem-\d+$/;
 
 const textBase = [
   { name: 'title', label: 'Title', type: 'text', required: true },
@@ -12,16 +13,37 @@ const textBase = [
   { name: 'body', label: 'Body (separate paragraphs with a blank line)', type: 'textarea' },
 ];
 
+// Fields for one semester, edited inside the course form.
+const semesterFields = [
+  { name: 'id', label: 'Semester id (e.g. sem-1)', type: 'text', required: true,
+    pattern: SEMESTER_ID, patternMessage: 'Use the form sem-1, sem-2, and so on' },
+  { name: 'name', label: 'Name (e.g. Semester 1)', type: 'text', required: true },
+  { name: 'subjects', label: 'Subjects (one per line)', type: 'lines', required: true },
+  { name: 'languages', label: 'Languages used (one per line)', type: 'lines' },
+  { name: 'helpfulFor', label: 'Where these skills help (one per line)', type: 'lines' },
+];
+
+const syllabusFields = [
+  { name: 'label', label: 'Label (e.g. Semesters 1 and 2)', type: 'text', required: true },
+  { name: 'url', label: 'PDF link (https://...)', type: 'url', required: true },
+];
+
 // One entry per managed Firestore collection. The admin editor and validation are generated from this.
 export const collections = {
   programs: {
     label: 'Courses',
-    fields: [...textBase,
+    fields: [
+      ...textBase,
       { name: 'departmentId', label: 'Department', type: 'select', required: true,
         options: departments.map((d) => d.id),
         labels: Object.fromEntries(departments.map((d) => [d.id, d.title])) },
       { name: 'degree', label: 'Degree', type: 'select', required: true, options: DEGREES },
-      { name: 'duration', label: 'Duration', type: 'text' }],
+      { name: 'duration', label: 'Duration', type: 'text' },
+      { name: 'note', label: 'Note (shown while semesters are not yet published)', type: 'textarea' },
+      { name: 'learningOutcomes', label: 'What students will learn (one per line)', type: 'lines' },
+      { name: 'syllabus', label: 'Syllabus PDFs', type: 'repeater', addLabel: 'Add syllabus PDF', itemFields: syllabusFields },
+      { name: 'semesters', label: 'Semesters', type: 'repeater', addLabel: 'Add semester', itemFields: semesterFields },
+    ],
   },
   departments: { label: 'Departments', fields: textBase },
   faculty: {
@@ -35,13 +57,24 @@ export const collections = {
     label: 'News',
     fields: [...textBase,
       { name: 'imageUrl', label: 'Image', type: 'image' },
-      { name: 'imageAlt', label: 'Image description', type: 'text' }],
+      { name: 'imageAlt', label: 'Image description (alt text)', type: 'text' }],
   },
   events: {
     label: 'Events',
     fields: [...textBase,
       { name: 'eventDate', label: 'Event date', type: 'date' },
       { name: 'location', label: 'Location', type: 'text' }],
+  },
+  slides: {
+    label: 'Homepage slides',
+    fields: [
+      { name: 'eyebrow', label: 'Small heading (e.g. Welcome)', type: 'text' },
+      { name: 'title', label: 'Title', type: 'text', required: true },
+      { name: 'text', label: 'Text', type: 'textarea', required: true },
+      { name: 'image', label: 'Photo (landscape, at least 1600 px wide)', type: 'image', required: true },
+      { name: 'imageAlt', label: 'Photo description (alt text)', type: 'text', required: true },
+      { name: 'order', label: 'Order (1 is shown first)', type: 'number', required: true },
+    ],
   },
   research: { label: 'Research', fields: textBase },
   alumni: {
@@ -89,20 +122,41 @@ export const collections = {
   },
 };
 
-// Builds a Yup schema from field definitions so UI validation mirrors the field config.
-export function buildSchema(fields) {
-  const shape = {};
-  for (const f of fields) {
-    let s;
-    if (f.type === 'select') {
-      const options = f.required ? f.options : ['', ...f.options];
-      s = Yup.string().oneOf(options, 'Choose an option');
-    } else {
-      s = Yup.string().trim().max(5000, `${f.label} is too long`);
-    }
-    if (f.required) s = s.required(`${f.label} is required`);
-    shape[f.name] = s;
+// Yup rule for one field. Form values are strings, so numbers and lists are checked in their form shape.
+function fieldSchema(f) {
+  if (f.type === 'repeater') {
+    return Yup.array().of(Yup.object(shapeFor(f.itemFields))).default([]);
   }
-  shape.status = Yup.string().oneOf(STATUSES, 'Choose a status').required();
-  return Yup.object(shape);
+  let s;
+  if (f.type === 'select') {
+    const options = f.required ? f.options : ['', ...f.options];
+    s = Yup.string().oneOf(options, 'Choose an option');
+  } else if (f.type === 'number') {
+    s = Yup.number()
+      .transform((value, original) => (original === '' || original === null ? undefined : value))
+      .typeError(`${f.label} must be a number`)
+      .min(0, `${f.label} cannot be negative`);
+  } else if (f.type === 'url') {
+    s = Yup.string().trim().test('https', 'Enter a full web address starting with https://',
+      (value) => !value || /^https?:\/\//i.test(value));
+  } else {
+    s = Yup.string().trim().max(5000, `${f.label} is too long`);
+  }
+  if (f.pattern) s = s.matches(f.pattern, f.patternMessage ?? `${f.label} is not valid`);
+  if (f.required) s = s.required(`${f.label} is required`);
+  return s;
+}
+
+function shapeFor(fields) {
+  const shape = {};
+  for (const f of fields) shape[f.name] = fieldSchema(f);
+  return shape;
+}
+
+// Builds the Yup schema for a collection's fields, plus the status.
+export function buildSchema(fields) {
+  return Yup.object({
+    ...shapeFor(fields),
+    status: Yup.string().oneOf(STATUSES, 'Choose a status').required(),
+  });
 }

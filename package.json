@@ -14,7 +14,8 @@
     "set-role": "node scripts/set-role.mjs",
     "emulators": "firebase emulators:start --only auth,firestore,storage --project demo-sarvodaya",
     "seed:emulator": "node scripts/seed-emulator.mjs",
-    "build:emulator": "vite build --mode emulator && vite build --ssr src/entry-server.jsx --outDir dist-ssr --mode emulator && node scripts/prerender.mjs"
+    "build:emulator": "vite build --mode emulator && vite build --ssr src/entry-server.jsx --outDir dist-ssr --mode emulator && node scripts/prerender.mjs",
+    "seed-courses": "node scripts/seed-courses.mjs"
   },
   "dependencies": {
     "firebase": "^11.0.2",

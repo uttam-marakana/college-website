@@ -7,6 +7,7 @@ import { GlassCard, SectionHeading, EmptyState } from '../components/common/UI';
 import { site } from '../config/site';
 import { departments } from '../data/academics';
 import useCourses from '../hooks/useCourses';
+import useSlides from '../hooks/useSlides';
 import { fetchPublished } from '../services/content';
 
 const statsFor = (courseCount) => [
@@ -48,10 +49,11 @@ function ContentStrip({ name, base, emptyTitle, emptyText }) {
 
 export default function Home() {
   const courses = useCourses();
+  const slides = useSlides();
   const stats = statsFor(courses.length);
   return (
     <>
-      <HeroCarousel slides={site.heroSlides} />
+      <HeroCarousel slides={slides} />
 
       <section className="container stat-section">
         <Reveal>
@@ -132,6 +134,11 @@ export default function Home() {
       <section className="container section">
         <Reveal><SectionHeading eyebrow="Updates" title="Notices" /></Reveal>
         <Reveal><ContentStrip name="notices" base="/notices" emptyTitle="No notices yet" emptyText="Official notices will appear here once published." /></Reveal>
+      </section>
+
+      <section className="container section">
+        <Reveal><SectionHeading eyebrow="Updates" title="News" /></Reveal>
+        <Reveal><ContentStrip name="news" base="/news" emptyTitle="No news yet" emptyText="College news will appear here once published." /></Reveal>
       </section>
 
       <section className="container section">

@@ -190,3 +190,13 @@
 
 /* Header logo keeps its own proportions (the logo is portrait) */
 .brand img { width: auto; height: 44px; }
+
+/* News image on the article page */
+.detail-figure { margin: 0 0 24px; }
+.detail-figure img { width: 100%; max-height: 460px; object-fit: cover; border-radius: var(--radius); display: block; }
+
+/* Repeated entries in the admin editor (semesters, syllabus PDFs) */
+.repeater { border: 1px solid rgba(31, 23, 22, .12); border-radius: var(--radius-sm); padding: 12px 14px; margin: 0; display: grid; gap: 12px; }
+.repeater legend { font-weight: 600; padding: 0 6px; }
+.repeater-item { border-top: 1px dashed rgba(31, 23, 22, .15); padding-top: 12px; display: grid; gap: 10px; }
+.repeater-head { display: flex; justify-content: space-between; align-items: center; }

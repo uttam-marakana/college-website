@@ -1,17 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Formik, Form, Field, ErrorMessage, useFormikContext } from 'formik';
-import {
-  collections, buildSchema, IMAGE_TYPES, PDF_TYPES, MAX_UPLOAD_BYTES,
-} from '../../admin/schemas';
+import { collections, buildSchema, IMAGE_TYPES, PDF_TYPES, MAX_UPLOAD_BYTES } from '../../admin/schemas';
+import { blankForm, blankItem, toFormValues, toPayload } from '../../admin/transform';
 import { getAdmin, saveItem, uploadFile } from '../../services/admin';
-
-// Empty values for every field, so controlled inputs never start as undefined.
-function blank(cfg) {
-  const values = { status: 'draft' };
-  cfg.fields.forEach((f) => { values[f.name] = ''; });
-  return values;
-}
 
 export default function AdminEdit() {
   const { collection: name, id } = useParams();
@@ -24,11 +16,13 @@ export default function AdminEdit() {
   useEffect(() => {
     if (!cfg) return;
     if (isNew) {
-      setInitial(blank(cfg));
+      setInitial(blankForm(cfg.fields));
       return;
     }
     getAdmin(name, id)
-      .then((data) => setInitial(data ? { ...blank(cfg), ...data } : false))
+      .then((data) => setInitial(data
+        ? { ...toFormValues(cfg.fields, data), publishedAt: data.publishedAt }
+        : false))
       .catch(() => setInitial(false));
   }, [name, id, cfg, isNew]);
 
@@ -50,7 +44,12 @@ export default function AdminEdit() {
         onSubmit={async (values, { setSubmitting }) => {
           setError('');
           try {
-            await saveItem(name, isNew ? null : id, values);
+            const extra = values.publishedAt ? { publishedAt: values.publishedAt } : {};
+            await saveItem(name, isNew ? null : id, {
+              ...toPayload(cfg.fields, values),
+              status: values.status,
+              ...extra,
+            });
             navigate(`/admin/${name}`);
           } catch (err) {
             setError(saveErrorMessage(err));
@@ -83,29 +82,68 @@ export default function AdminEdit() {
   );
 }
 
-function FieldInput({ field: f }) {
-  const id = `f-${f.name}`;
+// Renders one field. `prefix` is used for fields inside a repeated entry, e.g. "semesters[0].".
+function FieldInput({ field: f, prefix = '' }) {
+  const name = `${prefix}${f.name}`;
+  const id = `f-${name.replace(/[^a-zA-Z0-9]+/g, '-')}`;
   if (f.type === 'image' || f.type === 'file') return <UploadField field={f} />;
+  if (f.type === 'repeater') return <RepeaterField field={f} />;
 
   return (
     <div className="field">
       <label htmlFor={id}>{f.label}{f.required && ' *'}</label>
-      {f.type === 'textarea' ? (
-        <Field as="textarea" id={id} name={f.name} rows={f.name === 'body' ? 10 : 3} />
+      {f.type === 'textarea' || f.type === 'lines' ? (
+        <Field as="textarea" id={id} name={name} rows={f.type === 'lines' ? 4 : f.name === 'body' ? 10 : 3} />
       ) : f.type === 'select' ? (
-        <Field as="select" id={id} name={f.name}>
+        <Field as="select" id={id} name={name}>
           <option value="">Choose…</option>
           {f.options.map((o) => <option key={o} value={o}>{f.labels?.[o] ?? o}</option>)}
         </Field>
       ) : (
-        <Field id={id} name={f.name} type={f.type === 'date' ? 'date' : 'text'} />
+        <Field
+          id={id}
+          name={name}
+          type={{ date: 'date', number: 'number', url: 'url' }[f.type] ?? 'text'}
+          min={f.type === 'number' ? 0 : undefined}
+        />
       )}
-      <ErrorMessage name={f.name} component="div" className="field-error" />
+      {f.type === 'lines' && <small className="muted-note">One item per line.</small>}
+      <ErrorMessage name={name} component="div" className="field-error" />
     </div>
   );
 }
 
-// Uploads go to public/uploads with a timestamped, sanitized file name. Type and size are checked before upload.
+// A list of entries, each with its own fields (for example, semesters within a course).
+function RepeaterField({ field: f }) {
+  const { values, setFieldValue } = useFormikContext();
+  const items = values[f.name] ?? [];
+  const setItems = (next) => setFieldValue(f.name, next);
+
+  return (
+    <fieldset className="repeater">
+      <legend>{f.label}</legend>
+      {items.length === 0 && <p className="muted-note">None added yet.</p>}
+      {items.map((_, i) => (
+        <div key={i} className="repeater-item">
+          <div className="repeater-head">
+            <strong>Entry {i + 1}</strong>
+            <button type="button" className="link-btn danger" onClick={() => setItems(items.filter((__, j) => j !== i))}>
+              Remove
+            </button>
+          </div>
+          {f.itemFields.map((sub) => (
+            <FieldInput key={sub.name} field={sub} prefix={`${f.name}[${i}].`} />
+          ))}
+        </div>
+      ))}
+      <button type="button" className="btn btn-ghost" onClick={() => setItems([...items, blankItem(f.itemFields)])}>
+        {f.addLabel ?? 'Add entry'}
+      </button>
+    </fieldset>
+  );
+}
+
+// Uploads go to the folder set on the field (public/uploads by default). Type and size are checked before upload.
 function UploadField({ field: f }) {
   const { values, setFieldValue } = useFormikContext();
   const [busy, setBusy] = useState(false);
@@ -113,6 +151,7 @@ function UploadField({ field: f }) {
   const allowed = f.type === 'image' ? IMAGE_TYPES : PDF_TYPES;
   const current = values[f.name];
   const id = `f-${f.name}`;
+  const isPrivate = f.folder?.startsWith('private/');
 
   async function onPick(e) {
     const file = e.target.files?.[0];
@@ -142,10 +181,10 @@ function UploadField({ field: f }) {
     <div className="field">
       <label htmlFor={id}>{f.label}{f.required && ' *'}</label>
       {current && f.type === 'image' && (
-        <img className="upload-preview" src={current} alt={values.imageAlt || 'Current image'} />
+        <img className="upload-preview" src={current} alt={values.imageAlt || values.photoAlt || 'Current image'} />
       )}
       {current && f.type === 'file' && (
-        f.folder?.startsWith('private/')
+        isPrivate
           ? <span>Private file uploaded. Only students can open it.</span>
           : <a href={current} target="_blank" rel="noopener noreferrer">Current file</a>
       )}

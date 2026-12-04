@@ -291,3 +291,35 @@ Checking responsive layouts: after `npm run build`, load each route at the three
 Layout rules live in `src/styles/devices.css`, which loads last. `viewport-fit=cover` is set in `index.html` so the safe-area padding takes effect on iPhones. Hero height uses the visible viewport (`svh`) so mobile address bars don't hide content.
 
 **Checks run:** the key public pages were loaded on iPhone 14, iPhone SE, Pixel 7, Galaxy S9+, iPad (gen 7), iPad Mini and iPad Pro 11 emulations. None overflow the screen, and all form text is 16px. Container widths were measured at 1280px, 1440px and 1920px.
+
+## Courses in Firestore, Slides, and News
+
+**Courses are now managed in Firestore.** The admin course form has fields for everything a course needs:
+- Learning outcomes, one per line
+- Syllabus PDFs (a label and a link for each)
+- Semesters, each with an id (`sem-1`, `sem-2`, ...), a name, subjects, languages used, and where those skills help
+
+**Migrating the built-in courses (once):**
+```bash
+GOOGLE_APPLICATION_CREDENTIALS=~/keys/sarvodaya-admin.json npm run seed-courses -- --dry-run   # preview
+GOOGLE_APPLICATION_CREDENTIALS=~/keys/sarvodaya-admin.json npm run seed-courses             # write
+```
+The script copies each course in `src/data/academics.js` into the `programs` collection as published. Courses already in Firestore are skipped unless you add `--force`.
+
+**How courses are chosen on the site:** when at least one course is published in Firestore, the site uses only Firestore courses. Until then (or without Firebase), it uses the built-in list. Once migrated, edit courses in the admin. A draft course is hidden, and overriding by title is no longer needed.
+
+**Pre-rendering:** course and semester pages are pre-rendered at build time from the built-in list. After changing courses in the admin, redeploy to update the pages that search engines see.
+
+**Homepage slides.** The admin's **Homepage slides** section sets the slider: small heading, title, text, photo, photo description (alt text), and order. The first published slide appears first. The built-in slides are shown until at least one slide is published.
+
+**News:**
+- The article page shows the news image with its description.
+- The homepage shows the latest three published news items, next to notices and events.
+
+**Indexes.** Deploy after pulling these changes, since the homepage slides and the news list use composite indexes:
+```bash
+firebase deploy --only firestore:rules,firestore:indexes
+```
+If a list fails with "The query requires an index", open the link in the error message, or wait a few minutes after deploying.
+
+**Checks:** the unit tests cover the course form round trip (BCA semesters, outcomes and syllabus come back unchanged), the validation of semester ids, syllabus links, and slide order, and the rules for empty entries. The browser checks cover navigation and course pages without Firebase.

@@ -55,3 +55,16 @@ export async function fetchResources(courseId, semesterId) {
   }));
   return items.sort((a, b) => String(a.title).localeCompare(String(b.title)));
 }
+
+// Published homepage slides in display order (1 first). Needs the composite index on slides (status, order).
+export async function fetchSlides(max = 10) {
+  if (!db) return [];
+  const q = query(
+    collection(db, 'slides'),
+    where('status', '==', 'published'),
+    orderBy('order', 'asc'),
+    limit(max),
+  );
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
