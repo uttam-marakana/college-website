@@ -18,7 +18,11 @@ const META_FIELDS = [
 ];
 
 // Shows a published item from Firestore, or the matching verified static item when Firestore has none.
-export default function ItemDetail({ collection, backTo, backLabel, fallback = [] }) {
+// A stable empty list. A fresh `[]` default on every render would re-run the effect below
+// on every render, which keeps the page loading and re-fetching.
+const NO_FALLBACK = [];
+
+export default function ItemDetail({ collection, backTo, backLabel, fallback = NO_FALLBACK }) {
   const { id } = useParams();
   const [item, setItem] = useState(() => fallback.find((f) => f.id === id));
   const courses = useCourses();
