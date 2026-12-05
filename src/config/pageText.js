@@ -1,6 +1,7 @@
 // Built-in text for each listing and service page. Staff can change any of it in the admin (Page text).
 // Leaving a field empty in the admin keeps the text below.
 export const PAGE_DEFAULTS = {
+  admissions: { eyebrow: 'Admissions', title: 'Join Sarvodaya College', subtitle: 'A clear path from your first question to your first day on campus.' },
   courses: { eyebrow: 'Academics', title: 'Courses', subtitle: "Bachelor's and master's programs in information technology and science.", emptyTitle: 'Courses will be listed soon', emptyText: 'Course details are published here once verified.' },
   departments: { eyebrow: 'Academics', title: 'Departments', subtitle: 'The academic departments that deliver our courses.', emptyTitle: 'Departments will be listed soon', emptyText: 'Department information is published here once verified.' },
   faculty: { eyebrow: 'People', title: 'Faculty', subtitle: 'Our teaching and research faculty.', emptyTitle: 'Faculty profiles coming soon', emptyText: 'Profiles are added from approved faculty records.' },

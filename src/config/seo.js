@@ -59,3 +59,11 @@ export function routeSeo(pathname) {
 }
 
 export { routes as seoRoutes };
+
+// Search title and description saved in the admin (Site settings → Search titles) override the built-in ones.
+export function applySeoOverride(seo, pages, pathname) {
+  const key = pathname.replace(/\/$/, '') || '/';
+  const found = (pages ?? []).find((p) => (p.path || '').replace(/\/$/, '') === key && p.title);
+  if (!found) return seo;
+  return { ...(seo ?? {}), path: key, title: found.title, description: found.description || seo?.description };
+}

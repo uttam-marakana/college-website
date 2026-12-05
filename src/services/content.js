@@ -90,3 +90,14 @@ export async function fetchPageText(key) {
     return null;
   }
 }
+
+// Any saved document by collection and id. Null when nothing is saved or Firebase is not configured.
+export async function fetchDocument(collectionName, id) {
+  if (!db) return null;
+  try {
+    const snap = await getDoc(doc(db, collectionName, id));
+    return snap.exists() ? snap.data() : null;
+  } catch {
+    return null;
+  }
+}

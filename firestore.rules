@@ -37,6 +37,20 @@ service cloud.firestore {
     }
 
     // Public site content: visitors read published items only; admins read drafts and write everything.
+    // Admissions, contacts and section text: public read, admins write.
+    match /admissions/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /contacts/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /pageSections/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Page text: public read, admins write.
     match /pageText/{id} {
       allow read: if true;

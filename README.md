@@ -360,3 +360,15 @@ The drawer and its layouts were checked at 390px, 768px and 1280px: 28 checks on
 **Still in code (next rounds):** the homepage text blocks, the admissions steps and wording, the About section headings, the Management message summary, the contact and enquiry form labels, the course and semester section headings, the footer column titles, the login page text, and the search-engine titles and descriptions.
 
 **Setup:** run `npm run seed-courses` once to copy the built-in departments into Firestore, as well as the courses. Deploy the rules after pulling these changes, since Page text is stored in its own collection.
+
+## Admissions, contacts, section text and search titles
+
+**Admin → Admissions page:** application steps (title and description), eligibility, important dates (event and date), documents required (one per line), and fees. Empty sections show "To be verified" on the public page.
+
+**Admin → Compliance and student contacts:** lists of people for the RTI officer, anti-ragging committee, grievance committee, Internal Complaints Committee, and Student Corner. Each person has a name, role, phone, and email. The anti-ragging helpline is a separate field. Pages with no one listed show "Contact details coming soon".
+
+**Admin → Page sections:** the heading and text of each section on Library, Placements, IQAC, Student Corner, and the compliance pages. The built-in sections are used until you change them.
+
+**Admin → Site settings → Search titles and descriptions:** a title and description for any page, by its address (for example `/about`). Pages with no entry keep the built-in title and description. Note that the built-in titles are still in the page HTML at build time, so a rebuild is needed for search engines to see a new title (see the next step: rebuild on publish).
+
+**Still in code:** homepage text blocks, the About section headings, the Management message summary, the enquiry form labels, the course and semester section headings, footer titles, and the login and 404 pages.

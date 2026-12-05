@@ -1,97 +1,26 @@
 import InfoPage from '../components/content/InfoPage';
 
-// Mandatory disclosure, accreditation and policy pages. Page text comes from Page text; section text stays
-// "To be verified" until the college confirms it. Documents are uploaded in the admin under the matching category.
+// Mandatory disclosure, accreditation, policy and committee pages. Text, headings and contacts are
+// editable in the admin; documents are uploaded under the matching category.
 
 export function Disclosure() {
-  return (
-    <InfoPage
-      pageKey="disclosure"
-      docCategory="disclosure"
-      sections={[
-        { title: 'Institutional information' },
-        { title: 'Faculty and infrastructure' },
-        { title: 'Results and student data' },
-      ]}
-    />
-  );
+  return <InfoPage pageKey="disclosure" docCategory="disclosure" />;
 }
-
 export function Accreditation() {
-  return (
-    <InfoPage
-      pageKey="accreditation"
-      docCategory="accreditation"
-      sections={[
-        { title: 'Affiliation', text: 'Affiliated to Saurashtra University.' },
-        { title: 'Accreditation status' },
-      ]}
-    />
-  );
+  return <InfoPage pageKey="accreditation" docCategory="accreditation" />;
 }
-
 export function Policies() {
-  return (
-    <InfoPage
-      pageKey="policies"
-      docCategory="policies"
-      sections={[
-        { title: 'Academic policies' },
-        { title: 'Student policies' },
-        { title: 'Institutional policies' },
-      ]}
-    />
-  );
+  return <InfoPage pageKey="policies" docCategory="policies" />;
 }
-
 export function RTI() {
-  return (
-    <InfoPage
-      pageKey="rti"
-      docCategory="rti"
-      sections={[
-        { title: 'Public Information Officer' },
-        { title: 'How to make a request' },
-      ]}
-    />
-  );
+  return <InfoPage pageKey="rti" docCategory="rti" />;
 }
-
 export function AntiRagging() {
-  return (
-    <InfoPage
-      pageKey="anti-ragging"
-      docCategory="anti-ragging"
-      sections={[
-        { title: 'Anti-ragging policy' },
-        { title: 'Reporting and helpline' },
-      ]}
-    />
-  );
+  return <InfoPage pageKey="anti-ragging" docCategory="anti-ragging" />;
 }
-
 export function Grievance() {
-  return (
-    <InfoPage
-      pageKey="grievance"
-      docCategory="grievance"
-      sections={[
-        { title: 'How to raise a grievance' },
-        { title: 'Grievance committee' },
-      ]}
-    />
-  );
+  return <InfoPage pageKey="grievance" docCategory="grievance" />;
 }
-
 export function ICC() {
-  return (
-    <InfoPage
-      pageKey="icc"
-      docCategory="icc"
-      sections={[
-        { title: 'Committee members' },
-        { title: 'How to file a complaint' },
-      ]}
-    />
-  );
+  return <InfoPage pageKey="icc" docCategory="icc" />;
 }

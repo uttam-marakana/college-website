@@ -3,10 +3,16 @@ import { fetchPublished } from '../../services/content';
 import { PageHero, GlassCard, SectionHeading, EmptyState, ToBeVerified } from '../common/UI';
 import Reveal from '../motion/Reveal';
 import usePageCopy from '../../hooks/usePageCopy';
+import useSavedDocument from '../../hooks/useSavedDocument';
+import { PAGE_SECTIONS, CONTACT_DEFAULTS, CONTACT_FIELD } from '../../config/contentDefaults';
 
-// Page text from Page text (pageKey), section text, and published documents for one category.
-export default function InfoPage({ pageKey, sections, docCategory }) {
+// A service or compliance page. Title and intro come from Page text, section headings and texts from
+// Page sections, contacts from Compliance and student contacts, and documents from the documents list.
+export default function InfoPage({ pageKey, docCategory }) {
   const copy = usePageCopy(pageKey);
+  const { sections } = useSavedDocument('pageSections', pageKey, { sections: PAGE_SECTIONS[pageKey] ?? [] });
+  const contacts = useSavedDocument('contacts', 'main', CONTACT_DEFAULTS);
+  const people = CONTACT_FIELD[pageKey] ? (contacts[CONTACT_FIELD[pageKey]] ?? []) : null;
   const [docs, setDocs] = useState(null);
 
   useEffect(() => {
@@ -23,15 +29,40 @@ export default function InfoPage({ pageKey, sections, docCategory }) {
       <section className="container section" style={{ paddingTop: 16 }}>
         <div className="grid">
           {sections.map((s, i) => (
-            <Reveal key={s.title} delay={i * 0.06}>
+            <Reveal key={`${s.title}-${i}`} delay={i * 0.06}>
               <GlassCard>
                 <h3>{s.title}</h3>
-                <p>{s.text ?? <ToBeVerified />}</p>
+                <p>{s.text || <ToBeVerified />}</p>
               </GlassCard>
             </Reveal>
           ))}
         </div>
       </section>
+
+      {people && (
+        <section className="container section">
+          <Reveal><SectionHeading eyebrow="Contacts" title="Who to contact" /></Reveal>
+          {pageKey === 'anti-ragging' && contacts.antiRaggingHelpline && (
+            <Reveal><p className="helpline"><strong>Helpline:</strong> {contacts.antiRaggingHelpline}</p></Reveal>
+          )}
+          {people.length === 0 ? (
+            <Reveal><EmptyState title="Contact details coming soon" text="The college will publish the contact details for this section." /></Reveal>
+          ) : (
+            <div className="grid">
+              {people.map((p, i) => (
+                <Reveal key={`${p.name}-${i}`} delay={(i % 3) * 0.06}>
+                  <GlassCard>
+                    <h3>{p.name}</h3>
+                    {p.role && <p className="meta">{p.role}</p>}
+                    {p.phone && <p>Phone: <a href={`tel:${p.phone.replace(/[^0-9+]/g, '')}`}>{p.phone}</a></p>}
+                    {p.email && <p>Email: <a href={`mailto:${p.email}`}>{p.email}</a></p>}
+                  </GlassCard>
+                </Reveal>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       <section className="container section">
         <Reveal><SectionHeading eyebrow="Documents" title="Downloads and reports" /></Reveal>

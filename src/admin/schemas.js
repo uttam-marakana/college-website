@@ -2,6 +2,7 @@ import * as Yup from 'yup';
 import { departments, DEGREES, RESOURCE_KINDS } from '../data/academics';
 import { PAGE_DEFAULTS } from '../config/pageText';
 import { defaultSettings } from '../config/settings';
+import { ADMISSIONS_DEFAULTS, CONTACT_DEFAULTS, PAGE_SECTIONS } from '../config/contentDefaults';
 
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const PDF_TYPES = ['application/pdf'];
@@ -37,6 +38,14 @@ const navFields = [
     pattern: /^\/[a-z0-9\-\/]*$/, patternMessage: 'Start with / and use lowercase letters, numbers and hyphens' },
 ];
 
+// A person in a committee or office (used by the contacts section).
+const personFields = [
+  { name: 'name', label: 'Name', type: 'text', required: true },
+  { name: 'role', label: 'Role (e.g. Chairperson)', type: 'text' },
+  { name: 'phone', label: 'Phone', type: 'text' },
+  { name: 'email', label: 'Email', type: 'text' },
+];
+
 // Institutional details, edited on one page (a single document). Empty fields keep the built-in value.
 const settingsFields = [
   { name: 'name', label: 'College name', type: 'text', required: true },
@@ -70,11 +79,60 @@ const settingsFields = [
   { name: 'navItems', label: 'Main menu', type: 'repeater', addLabel: 'Add menu item', itemFields: navFields },
   { name: 'footerInformation', label: 'Footer: Information links', type: 'repeater', addLabel: 'Add link', itemFields: navFields },
   { name: 'footerCompliance', label: 'Footer: Compliance links', type: 'repeater', addLabel: 'Add link', itemFields: navFields },
+  { name: 'seoPages', label: 'Search titles and descriptions (one per page)', type: 'repeater', addLabel: 'Add page', itemFields: [
+    { name: 'path', label: 'Page address (e.g. /about)', type: 'text', required: true,
+      pattern: /^\/[a-z0-9\-\/]*$/, patternMessage: 'Start with / and use lowercase letters, numbers and hyphens' },
+    { name: 'title', label: 'Search title', type: 'text', required: true },
+    { name: 'description', label: 'Search description', type: 'textarea' },
+  ] },
 ];
 
 // One entry per managed Firestore collection. The admin editor and validation are generated from this.
 export const collections = {
   siteSettings: { label: 'Site settings', singleton: true, fields: settingsFields, defaultsFor: () => defaultSettings() },
+  admissions: {
+    label: 'Admissions page',
+    singleton: true,
+    defaultsFor: () => ADMISSIONS_DEFAULTS,
+    fields: [
+      { name: 'steps', label: 'Application steps', type: 'repeater', addLabel: 'Add step', itemFields: [
+        { name: 'title', label: 'Step title', type: 'text', required: true },
+        { name: 'text', label: 'What happens', type: 'textarea', required: true },
+      ] },
+      { name: 'eligibility', label: 'Eligibility', type: 'textarea' },
+      { name: 'dates', label: 'Important dates', type: 'repeater', addLabel: 'Add date', itemFields: [
+        { name: 'label', label: 'Event (e.g. Application opens)', type: 'text', required: true },
+        { name: 'date', label: 'Date (e.g. 15 January 2027)', type: 'text', required: true },
+      ] },
+      { name: 'documents', label: 'Documents required (one per line)', type: 'lines' },
+      { name: 'fees', label: 'Fees', type: 'textarea' },
+    ],
+  },
+  contacts: {
+    label: 'Compliance and student contacts',
+    singleton: true,
+    defaultsFor: () => CONTACT_DEFAULTS,
+    fields: [
+      { name: 'rti', label: 'RTI: Public Information Officer', type: 'repeater', addLabel: 'Add person', itemFields: personFields },
+      { name: 'antiRagging', label: 'Anti-ragging committee', type: 'repeater', addLabel: 'Add person', itemFields: personFields },
+      { name: 'antiRaggingHelpline', label: 'Anti-ragging helpline (number and hours)', type: 'text' },
+      { name: 'grievance', label: 'Grievance committee', type: 'repeater', addLabel: 'Add person', itemFields: personFields },
+      { name: 'icc', label: 'Internal Complaints Committee members', type: 'repeater', addLabel: 'Add member', itemFields: personFields },
+      { name: 'studentCorner', label: 'Student Corner contacts', type: 'repeater', addLabel: 'Add contact', itemFields: personFields },
+    ],
+  },
+  pageSections: {
+    label: 'Page sections',
+    keyed: true,
+    keys: Object.keys(PAGE_SECTIONS).map((id) => ({ id, label: PAGE_DEFAULTS[id]?.title ?? id })),
+    defaultsFor: (id) => (PAGE_SECTIONS[id] ? { sections: PAGE_SECTIONS[id] } : undefined),
+    fields: [
+      { name: 'sections', label: 'Sections (heading and text)', type: 'repeater', addLabel: 'Add section', itemFields: [
+        { name: 'title', label: 'Heading', type: 'text', required: true },
+        { name: 'text', label: 'Text', type: 'textarea' },
+      ] },
+    ],
+  },
   pageText: {
     label: 'Page text',
     keyed: true,

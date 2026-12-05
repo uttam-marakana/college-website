@@ -1,17 +1,17 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useSettings } from '../common/SettingsContext';
-import { routeSeo } from '../../config/seo';
+import { routeSeo, applySeoOverride } from '../../config/seo';
 import useCourses from '../../hooks/useCourses';
 import SEO from '../common/SEO';
 
 export default function SiteLayout() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
-  const seo = routeSeo(pathname);
   const courses = useCourses();
   const settings = useSettings();
   const { navItems, footerInformation, footerCompliance } = settings;
+  const seo = applySeoOverride(routeSeo(pathname), settings.seoPages, pathname);
 
   // Close the mobile menu and reset scroll on route change.
   useEffect(() => {

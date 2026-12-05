@@ -4,7 +4,7 @@ import { mergeDefaults } from './mergeDefaults';
 import { collections, buildSchema } from '../admin/schemas';
 import { toFormValues } from '../admin/transform';
 
-const EXPECTED_PAGES = ['courses', 'departments', 'faculty', 'notices', 'news', 'events', 'research', 'alumni',
+const EXPECTED_PAGES = ['admissions', 'courses', 'departments', 'faculty', 'notices', 'news', 'events', 'research', 'alumni',
   'careers', 'gallery', 'library', 'placements', 'iqac', 'students', 'disclosure', 'accreditation', 'policies',
   'rti', 'anti-ragging', 'grievance', 'icc'];
 

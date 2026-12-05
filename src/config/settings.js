@@ -30,6 +30,7 @@ export function defaultSettings() {
     navItems,
     footerInformation,
     footerCompliance,
+    seoPages: [],
   };
 }
 
