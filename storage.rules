@@ -9,8 +9,12 @@ service firebase.storage {
     function isAdmin() {
       return role() == 'admin';
     }
+    // Students: a role claim, or a student profile whose access has been approved by an admin.
     function isStudent() {
-      return role() == 'student' || role() == 'admin';
+      return role() == 'student' || role() == 'admin'
+        || (request.auth != null
+            && firestore.exists(/databases/(default)/documents/students/$(request.auth.uid))
+            && firestore.get(/databases/(default)/documents/students/$(request.auth.uid)).data.access == 'approved');
     }
     function isAllowedUpload() {
       return request.resource.size < 10 * 1024 * 1024

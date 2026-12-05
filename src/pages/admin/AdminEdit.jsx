@@ -5,7 +5,7 @@ import { collections, buildSchema, IMAGE_TYPES, PDF_TYPES, MAX_UPLOAD_BYTES } fr
 import { mergeDefaults } from '../../config/mergeDefaults';
 import { blankForm, blankItem, toFormValues, toPayload } from '../../admin/transform';
 import { getAdmin, listAdmin, saveItem, uploadFile } from '../../services/admin';
-import { departments as builtInDepartments } from '../../data/academics';
+import { departments as builtInDepartments, programs as builtInPrograms } from '../../data/academics';
 
 export default function AdminEdit() {
   const { collection: name, id } = useParams();
@@ -13,6 +13,7 @@ export default function AdminEdit() {
   const cfg = collections[name];
   const isNew = id === 'new';
   const isKeyed = Boolean(cfg?.keyed || cfg?.singleton);
+  const hideStatus = isKeyed || Boolean(cfg?.noStatus);
   const [optionSets, setOptionSets] = useState({});
   const [initial, setInitial] = useState(null);
   const [error, setError] = useState('');
@@ -24,9 +25,10 @@ export default function AdminEdit() {
     const sources = cfg.fields.filter((f) => f.optionsFrom);
     Promise.all(sources.map(async (f) => {
       const docs = await listAdmin(f.optionsFrom, 'updatedAt').catch(() => []);
+      const builtIn = f.optionsFrom === 'programs' ? builtInPrograms : builtInDepartments;
       const list = docs.length
         ? docs.map((d) => ({ value: d.id, label: d.title }))
-        : builtInDepartments.map((d) => ({ value: d.id, label: d.title }));
+        : builtIn.map((d) => ({ value: d.id, label: d.title }));
       return [f.name, list];
     })).then((entries) => { if (active) setOptionSets(Object.fromEntries(entries)); });
     return () => { active = false; };
@@ -72,14 +74,14 @@ export default function AdminEdit() {
       </div>
       <Formik
         initialValues={initial}
-        validationSchema={buildSchema(cfg.fields, { withStatus: !isKeyed })}
+        validationSchema={buildSchema(cfg.fields, { withStatus: !hideStatus })}
         onSubmit={async (values, { setSubmitting }) => {
           setError('');
           try {
             const extra = values.publishedAt ? { publishedAt: values.publishedAt } : {};
             await saveItem(name, isNew ? null : id, {
               ...toPayload(cfg.fields, values),
-              ...(isKeyed ? {} : { status: values.status }),
+              ...(hideStatus ? {} : { status: values.status }),
               ...extra,
             }, { keyed: isKeyed });
             navigate(`/admin/${name}`);
@@ -92,7 +94,7 @@ export default function AdminEdit() {
         {({ isSubmitting }) => (
           <Form className="admin-form" noValidate>
             {cfg.fields.map((f) => <FieldInput key={f.name} field={resolveField(f, optionSets)} />)}
-            {!isKeyed && (
+            {!hideStatus && (
               <div className="field">
                 <label htmlFor="status">Status</label>
                 <Field as="select" id="status" name="status">
@@ -139,6 +141,7 @@ function FieldInput({ field: f, prefix = '' }) {
           name={name}
           type={{ date: 'date', number: 'number', url: 'url' }[f.type] ?? 'text'}
           min={f.type === 'number' ? 0 : undefined}
+          readOnly={f.readOnly}
         />
       )}
       {f.type === 'lines' && <small className="muted-note">One item per line.</small>}

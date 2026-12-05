@@ -14,7 +14,7 @@ export default function AdminDashboard() {
       const items = await listAdmin(k, k === 'enquiries' ? 'createdAt' : 'updatedAt');
       return [k, {
         total: items.length,
-        drafts: items.filter((i) => i.status === 'draft' || (k === 'enquiries' && i.status === 'new')).length,
+        drafts: items.filter((i) => i.status === 'draft' || (k === 'enquiries' && i.status === 'new') || (k === 'students' && i.access === 'pending')).length,
       }];
     }))
       .then((entries) => active && setCounts(Object.fromEntries(entries)))
@@ -40,7 +40,7 @@ export default function AdminDashboard() {
               <strong>{c ? c.total : '–'}</strong>
               {c && (
                 <small>
-                  {c.drafts} {isEnquiry ? 'new' : 'draft'}
+                  {c.drafts} {isEnquiry ? 'new' : k === 'students' ? 'pending' : 'draft'}
                 </small>
               )}
               <Link to={`/admin/${k}`}>Manage →</Link>

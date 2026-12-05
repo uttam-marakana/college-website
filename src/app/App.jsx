@@ -8,6 +8,8 @@ import CourseList from '../pages/CourseList';
 import CourseDetail from '../pages/CourseDetail';
 import SemesterPage from '../pages/SemesterPage';
 import Login from '../pages/Login';
+import Register from '../pages/Register';
+const AdminStudents = lazy(() => import('../pages/admin/AdminStudents'));
 import '../styles/pages.css';
 import '../styles/admin.css';
 import '../styles/sarvodaya.css';
@@ -46,6 +48,7 @@ export default function App() {
         <Route path="admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
           <Route index element={<AdminDashboard />} />
           <Route path="enquiries" element={<AdminEnquiries />} />
+          <Route path="students" element={<AdminStudents />} />
           <Route path=":collection" element={<AdminList />} />
           <Route path=":collection/:id" element={<AdminEdit />} />
         </Route>
@@ -58,6 +61,7 @@ export default function App() {
           <Route path="contact" element={<Contact />} />
 
           <Route path="login" element={<Login />} />
+          <Route path="register" element={<Register />} />
 
           <Route path="programs" element={<CourseList />} />
           <Route path="programs/:id" element={<CourseDetail />} />

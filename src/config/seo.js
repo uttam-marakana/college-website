@@ -24,6 +24,7 @@ const page = (title, description) => ({ title, description: `${description} ${si
 
 const routes = {
   '/login': { title: 'Student sign in', description: 'Sign in to access study material.', noindex: true },
+  '/register': { title: 'Create a student account', description: 'Register to access study material.', noindex: true },
   '/': { title: site.name, description: site.description, path: '/', jsonLd: organizationLd },
   '/about': page('About', 'About the college, its affiliation and campus facilities.'),
   '/management': page('Management desk', 'A message from the chairman and the Sarvodaya Educational Network.'),

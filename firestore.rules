@@ -9,9 +9,14 @@ service cloud.firestore {
     function isAdmin() {
       return role() == 'admin';
     }
-    // Students and admins may read private study material.
+    // Students: a role claim, or a student profile whose access has been approved by an admin.
+    function isApprovedStudent() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/students/$(request.auth.uid))
+        && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.access == 'approved';
+    }
     function isStudent() {
-      return role() == 'student' || role() == 'admin';
+      return role() == 'student' || role() == 'admin' || isApprovedStudent();
     }
 
     function isValidEnquiry() {
@@ -37,6 +42,23 @@ service cloud.firestore {
     }
 
     // Public site content: visitors read published items only; admins read drafts and write everything.
+    // Student profiles: a student creates their own profile (always pending) and can edit their details,
+    // but only an admin can change access. Admins can read and manage every profile.
+    match /students/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.access == 'pending'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.keys().hasOnly(['title', 'email', 'phone', 'enrolmentNumber', 'courseId', 'year', 'access', 'createdAt', 'updatedAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() >= 2 && request.resource.data.title.size() <= 120
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        || (request.auth != null && request.auth.uid == uid && request.resource.data.access == resource.data.access);
+      allow delete: if isAdmin();
+    }
+
     // Admissions, contacts and section text: public read, admins write.
     match /admissions/{id} {
       allow read: if true;

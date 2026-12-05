@@ -14,7 +14,7 @@ const schema = Yup.object({
 
 // Student sign-in. Accounts are created by the college; there is no public sign-up.
 export default function Login() {
-  const { loading, user, isStudent } = useAuth();
+  const { loading, user, isStudent, isPending } = useAuth();
   const location = useLocation();
   const [error, setError] = useState('');
   const next = location.state?.from ?? '/programs';
@@ -58,7 +58,13 @@ export default function Login() {
                   <ErrorMessage name="password" component="div" className="field-error" />
                 </div>
                 {error && <p role="alert" className="form-status err">{error}</p>}
-                {!loading && user && !isStudent && (
+                {!loading && user && isPending && (
+                  <p role="alert" className="form-status err">
+                    Your account is waiting for approval. The college office will confirm your access.{' '}
+                    <button type="button" className="link-btn" onClick={signOutUser}>Sign out</button>
+                  </p>
+                )}
+                {!loading && user && !isStudent && !isPending && (
                   <p role="alert" className="form-status err">
                     This account is not enabled for student material.{' '}
                     <button type="button" className="link-btn" onClick={signOutUser}>Sign out</button>
@@ -71,6 +77,7 @@ export default function Login() {
             )}
           </Formik>
         )}
+        <p className="muted-note">New student? <Link className="card-link" to="/register">Create an account</Link></p>
         <Link className="card-link" to="/programs">← Back to courses</Link>
       </div>
     </main>

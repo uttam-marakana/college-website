@@ -39,7 +39,7 @@ The site is built with React and Vite, uses Firebase (Authentication, Firestore,
 - **Gallery:** photo grid with captions and alt text.
 - **Service and compliance pages:** Library, Placements, IQAC, Student Corner, Mandatory Disclosure, Accreditation, Policies, Right to Information, Anti-ragging, Grievance redressal, and the Internal Complaints Committee. Each shows its sections, the relevant contacts, and downloadable documents.
 - **Contact:** contact details, a map, and an enquiry form. Enquiries are saved to the database and listed in the admin.
-- **Student sign-in** (`/login`): for accessing study material. Accounts are created by the college.
+- **Student registration and sign-in** (`/register`, `/login`): students create an account with their details. The college approves them before they can open study material.
 - **Responsive design:** phones (iPhone and Android), tablets (iPad and Android tablets), and desktops up to 1440px. Touch targets are at least 44px, and the layout respects safe areas on notched phones.
 - **Search engine support:** every page has its own title, description, canonical link, Open Graph tags, and robots directive. Pages are pre-rendered at build time. The homepage has organisation structured data. Search titles can be changed in the admin.
 - **Accessibility:** skip link, keyboard-visible focus, reduced-motion support, labelled forms, and a carousel that can be paused.
@@ -139,6 +139,19 @@ Firebase's web config values are public by design. Access is controlled by the s
 
 ## Creating users and roles
 
+### Student accounts
+
+1. A student opens `/register` and enters their full name, email, phone, enrolment number, course, year joined, and a password (at least 8 characters).
+2. The site creates the login and a student profile with **access: pending**. The profile holds the details above, so admins can see them.
+3. In **Admin → Students**, the admin checks the details and sets access to **Approved**. The student can then open study material on any semester page.
+4. Admins can suspend a student at any time. Suspended students lose access straight away.
+
+Students who registered but aren't approved see a "waiting for approval" message when they sign in.
+
+Admins are not self-registered. Create their accounts in the Firebase Console and assign the admin role with the script below.
+
+### Admin accounts
+
 Accounts are created in the Firebase Console. Roles are then assigned with a script. The Console cannot set roles.
 
 1. **Authentication → Users → Add user**: enter an email and a password (at least six characters).
@@ -148,7 +161,6 @@ Accounts are created in the Firebase Console. Roles are then assigned with a scr
    export GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json
 
    npm run set-role -- admin@yourcollege.edu admin
-   npm run set-role -- student@yourcollege.edu student
    ```
 
    On Windows PowerShell, use `$env:GOOGLE_APPLICATION_CREDENTIALS = "C:\path\service-account.json"`.
@@ -158,10 +170,10 @@ Accounts are created in the Firebase Console. Roles are then assigned with a scr
 | Role | Access |
 |---|---|
 | `admin` | The admin panel, all content, enquiries, and study material |
-| `student` | Study material on semester pages |
+| `student` (approved profile) | Study material on semester pages. Approval is set in **Admin → Students**. |
 | (none) | Public site only |
 
-There is no public sign-up. Students and staff accounts are created by the college.
+Students register themselves (see [Student accounts](#student-accounts)). Staff accounts are created by the college.
 
 ---
 
@@ -385,9 +397,10 @@ Scripts that use Firebase Admin need `GOOGLE_APPLICATION_CREDENTIALS` (path to t
 ## Security model
 
 - **Public visitors** can read published content, the site settings, page text, admissions, contacts, and section text. They can create an enquiry with a valid shape. They cannot read drafts, enquiries, or study material.
-- **Students and admins** can read study material for published semesters.
+- **Approved students and admins** can read study material for published semesters. A student's approval is a `students/{uid}` profile with `access: approved`, which the rules check.
+- **Students** can create their own profile (always pending) and update their details. Only admins can change access.
 - **Admins** can read everything and write all content.
-- **Roles** are Firebase custom claims. The admin panel's route guard is for usability only. The Firestore and Storage rules enforce access.
+- **Roles** are Firebase custom claims for admins. Students are approved through their profile. The admin panel's route guard is for usability only. The Firestore and Storage rules enforce access.
 - **Uploads:** public files go to `public/`, and study material goes to `private/`, which only students and admins can read. Upload types and sizes are checked in the admin and by the storage rules (JPG, PNG, WebP, and PDF, up to 10 MB).
 - **Headers:** `firebase.json` and `vercel.json` set `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy`.
 
@@ -403,7 +416,11 @@ Scripts that use Firebase Admin need `GOOGLE_APPLICATION_CREDENTIALS` (path to t
 - **Enquiry form fields** are fixed (name, email, phone, message). Changing them needs a code change.
 - **Content still to be supplied by the college:** faculty profiles, notices, events, research, alumni, gallery photos, compliance documents, admissions criteria and dates, and the official details of the six courses without syllabus data.
 - **Hero photos** on the built-in slides are linked from the college's website. Replace them with approved images, or use the homepage slides in the admin.
-- **Not yet tested against a live Firebase project:** the admin sign-in, saves, uploads, enquiry submission, student access, and the security rules. Test on a staging project before launch.
+- **Not yet tested against a live Firebase project:** the admin sign-in, saves, uploads, enquiry submission, student registration and approval, and the security rules. Test on a staging project before launch. The rules should also be checked in the Firebase Console's rules simulator.
+- **Student email is not verified.** Anyone can register with any email address, but access needs an admin's approval. Email verification can be added with Firebase's verification email.
+- **Approval is manual.** To approve students automatically (for example, anyone with a college email address), add a rule that checks the email domain. This is not enabled by default, so the college controls who gets access.
+- **Signed-in students see approval changes on their next sign-in.** The site's check runs when the page loads, so a student who is approved while signed in should refresh the page.
+- **Students can't view or edit their own profile yet.** They can only register and sign in.
 
 ---
 

@@ -201,6 +201,21 @@ export const collections = {
       { name: 'type', label: 'Type', type: 'text' },
       { name: 'deadline', label: 'Application deadline', type: 'date' }],
   },
+  students: {
+    label: 'Students',
+    noStatus: true,
+    fields: [
+      { name: 'title', label: 'Full name', type: 'text', required: true },
+      { name: 'email', label: 'Email (login)', type: 'text', readOnly: true },
+      { name: 'phone', label: 'Phone', type: 'text' },
+      { name: 'enrolmentNumber', label: 'Enrolment number', type: 'text' },
+      { name: 'courseId', label: 'Course', type: 'select', optionsFrom: 'programs' },
+      { name: 'year', label: 'Year joined', type: 'text' },
+      { name: 'access', label: 'Access to study material', type: 'select', required: true,
+        options: ['pending', 'approved', 'suspended'],
+        labels: { pending: 'Pending approval', approved: 'Approved', suspended: 'Suspended' } },
+    ],
+  },
   resources: {
     label: 'Study material',
     fields: [
