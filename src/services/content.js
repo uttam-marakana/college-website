@@ -79,3 +79,14 @@ export async function fetchSettings() {
     return null;
   }
 }
+
+// Saved page text for one page key (see src/config/pageText.js). Null when nothing is saved.
+export async function fetchPageText(key) {
+  if (!db) return null;
+  try {
+    const snap = await getDoc(doc(db, 'pageText', key));
+    return snap.exists() ? snap.data() : null;
+  } catch {
+    return null;
+  }
+}

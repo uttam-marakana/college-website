@@ -24,13 +24,13 @@ export async function getAdmin(name, id) {
 
 // Creates or updates an item. Sets publishedAt the first time an item is published,
 // so public ordering stays stable across later edits.
-export async function saveItem(name, id, values) {
+export async function saveItem(name, id, values, { keyed = false } = {}) {
   const { id: _ignored, createdAt, updatedAt, ...data } = values;
 
-  // Site settings is one document, saved by merging so unrelated fields are kept.
-  if (name === 'siteSettings') {
-    await setDoc(doc(db, 'siteSettings', 'main'), { ...data, updatedAt: serverTimestamp() }, { merge: true });
-    return 'main';
+  // Keyed documents (site settings, page text) have a fixed id and are saved by merging.
+  if (keyed) {
+    await setDoc(doc(db, name, id), { ...data, updatedAt: serverTimestamp() }, { merge: true });
+    return id;
   }
 
   const payload = { ...data, updatedAt: serverTimestamp() };

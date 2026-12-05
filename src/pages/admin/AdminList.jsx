@@ -13,7 +13,10 @@ export default function AdminList() {
   const load = useCallback(() => listAdmin(name, 'updatedAt').then(setItems).catch(() => setItems([])), [name]);
 
   useEffect(() => {
-    if (cfg) load();
+    // Keyed sections (page text) list their fixed set of pages instead of saved records.
+    if (!cfg) return;
+    if (cfg.keyed) setItems(cfg.keys.map((k) => ({ id: k.id, title: k.label, status: null, updatedAt: null })));
+    else load();
   }, [cfg, load]);
 
   if (!cfg) return <Navigate to="/admin" replace />;
@@ -33,8 +36,11 @@ export default function AdminList() {
   return (
     <>
       <div className="admin-head">
-        <h1>{cfg.label}</h1>
-        <Link className="btn btn-primary" to={`/admin/${name}/new`}>New item</Link>
+        <div>
+          <h1>{cfg.label}</h1>
+          {cfg.keyed && <p className="muted-note">Each page's text. Leave a field empty to use the built-in text.</p>}
+        </div>
+        {!cfg.keyed && <Link className="btn btn-primary" to={`/admin/${name}/new`}>New item</Link>}
       </div>
       {message && <p role="status" className="form-status">{message}</p>}
       {items === null && <p>Loading…</p>}
@@ -54,11 +60,13 @@ export default function AdminList() {
               {items.map((item) => (
                 <tr key={item.id}>
                   <td data-label="Title">{item.title}</td>
-                  <td data-label="Status"><span className={`pill ${item.status}`}>{item.status}</span></td>
+                  <td data-label="Status">{item.status ? <span className={`pill ${item.status}`}>{item.status}</span> : '–'}</td>
                   <td data-label="Last updated">{formatDate(item.updatedAt) ?? '–'}</td>
                   <td data-label="" className="row-actions">
-                    <Link to={`/admin/${name}/${item.id}`}>Edit</Link>
-                    <button className="link-btn danger" onClick={() => remove(item.id, item.title)}>Delete</button>
+                    <Link to={`/admin/${name}/${item.id}`}>{cfg.keyed ? 'Edit text' : 'Edit'}</Link>
+                    {!cfg.keyed && (
+                      <button className="link-btn danger" onClick={() => remove(item.id, item.title)}>Delete</button>
+                    )}
                   </td>
                 </tr>
               ))}

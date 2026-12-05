@@ -1,6 +1,5 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { navItems, footerInformation, footerCompliance } from '../../config/site';
 import { useSettings } from '../common/SettingsContext';
 import { routeSeo } from '../../config/seo';
 import useCourses from '../../hooks/useCourses';
@@ -12,6 +11,7 @@ export default function SiteLayout() {
   const seo = routeSeo(pathname);
   const courses = useCourses();
   const settings = useSettings();
+  const { navItems, footerInformation, footerCompliance } = settings;
 
   // Close the mobile menu and reset scroll on route change.
   useEffect(() => {

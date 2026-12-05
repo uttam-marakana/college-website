@@ -1,19 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { fetchPublished } from '../../services/content';
-import { mergeById } from '../../utils/merge';
 import { EmptyState, PageHero } from '../common/UI';
 import Pagination from '../common/Pagination';
 import ContentCard from './ContentCard';
 import Reveal from '../motion/Reveal';
+import usePageCopy from '../../hooks/usePageCopy';
 
 const PAGE_SIZE = 9;
 const NO_FALLBACK = [];
 
-// Lists a Firestore collection. If nothing is published yet, shows `fallback` (verified static data) instead.
-export default function CollectionPage({
-  eyebrow, title, subtitle, collection, detailBase, emptyTitle, emptyText, fallback = NO_FALLBACK,
-  mergeFallback = false,
-}) {
+// Lists a Firestore collection. Title, intro and empty-state text come from Page text (pageKey).
+// If nothing is published yet, shows `fallback` (verified built-in data) instead.
+export default function CollectionPage({ pageKey, collection, detailBase, fallback = NO_FALLBACK }) {
+  const copy = usePageCopy(pageKey);
   const [items, setItems] = useState(() => (fallback.length ? fallback : null));
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
@@ -21,10 +20,10 @@ export default function CollectionPage({
   useEffect(() => {
     let active = true;
     fetchPublished(collection)
-      .then((data) => active && setItems(mergeFallback ? mergeById(fallback, data) : data.length ? data : fallback))
+      .then((data) => active && setItems(data.length ? data : fallback))
       .catch(() => active && setItems(fallback));
     return () => { active = false; };
-  }, [collection, fallback, mergeFallback]);
+  }, [collection, fallback]);
 
   const filtered = useMemo(() => {
     if (!items) return [];
@@ -39,21 +38,21 @@ export default function CollectionPage({
 
   return (
     <>
-      <PageHero eyebrow={eyebrow} title={title} subtitle={subtitle} />
+      <PageHero eyebrow={copy.eyebrow} title={copy.title} subtitle={copy.subtitle} />
       <section className="container section" style={{ paddingTop: 16 }}>
         {items === null && <p>Loading…</p>}
         {items?.length === 0 && (
-          <Reveal><EmptyState title={emptyTitle} text={emptyText} /></Reveal>
+          <Reveal><EmptyState title={copy.emptyTitle} text={copy.emptyText} /></Reveal>
         )}
         {items?.length > 0 && (
           <>
             <div className="toolbar">
-              <label className="sr-only" htmlFor="collection-search">Search {title}</label>
+              <label className="sr-only" htmlFor="collection-search">Search {copy.title}</label>
               <input
                 id="collection-search"
                 type="search"
                 className="search"
-                placeholder={`Search ${title.toLowerCase()}…`}
+                placeholder={`Search ${copy.title.toLowerCase()}…`}
                 value={query}
                 onChange={(e) => { setQuery(e.target.value); setPage(1); }}
               />

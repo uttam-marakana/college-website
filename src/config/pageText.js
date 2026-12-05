@@ -1,0 +1,25 @@
+// Built-in text for each listing and service page. Staff can change any of it in the admin (Page text).
+// Leaving a field empty in the admin keeps the text below.
+export const PAGE_DEFAULTS = {
+  courses: { eyebrow: 'Academics', title: 'Courses', subtitle: "Bachelor's and master's programs in information technology and science.", emptyTitle: 'Courses will be listed soon', emptyText: 'Course details are published here once verified.' },
+  departments: { eyebrow: 'Academics', title: 'Departments', subtitle: 'The academic departments that deliver our courses.', emptyTitle: 'Departments will be listed soon', emptyText: 'Department information is published here once verified.' },
+  faculty: { eyebrow: 'People', title: 'Faculty', subtitle: 'Our teaching and research faculty.', emptyTitle: 'Faculty profiles coming soon', emptyText: 'Profiles are added from approved faculty records.' },
+  notices: { eyebrow: 'Updates', title: 'Notices', subtitle: 'Official announcements from the college.', emptyTitle: 'No notices yet', emptyText: 'Official notices will appear here as soon as they are published.' },
+  news: { eyebrow: 'Updates', title: 'News', subtitle: 'Stories and achievements from across the campus.', emptyTitle: 'No news yet', emptyText: 'College news will appear here once published.' },
+  events: { eyebrow: 'Campus life', title: 'Events', subtitle: 'Upcoming and past events on campus.', emptyTitle: 'No events yet', emptyText: 'Check back soon for campus events and activities.' },
+  research: { eyebrow: 'Institution', title: 'Research', subtitle: 'Research projects, publications and academic work.', emptyTitle: 'Research profiles coming soon', emptyText: 'Research activity is published here once verified.' },
+  alumni: { eyebrow: 'Community', title: 'Alumni', subtitle: 'Stories and achievements from our alumni network.', emptyTitle: 'Alumni stories coming soon', emptyText: "Alumni stories will be shared here with the alumni's consent." },
+  careers: { eyebrow: 'Work with us', title: 'Careers', subtitle: 'Current openings at the college.', emptyTitle: 'No open positions right now', emptyText: 'Vacancies are posted here when they are approved.' },
+  gallery: { eyebrow: 'Campus life', title: 'Gallery', subtitle: 'Glimpses of life on campus.', emptyTitle: 'Gallery is being prepared', emptyText: 'Campus photographs will appear here once they are published.' },
+  library: { eyebrow: 'Learning resources', title: 'Library', subtitle: 'Books, journals and digital resources for students and faculty.' },
+  placements: { eyebrow: 'Careers', title: 'Placements', subtitle: 'Placement records and training support, published once verified.' },
+  iqac: { eyebrow: 'Institution', title: 'IQAC', subtitle: 'The Internal Quality Assurance Cell and its reports.' },
+  students: { eyebrow: 'Students', title: 'Student Corner', subtitle: 'Support services, student clubs and how to raise a concern.' },
+  disclosure: { eyebrow: 'Compliance', title: 'Mandatory disclosure', subtitle: 'Institutional information required for public disclosure.' },
+  accreditation: { eyebrow: 'Compliance', title: 'Accreditation', subtitle: 'Affiliation and accreditation status of the college.' },
+  policies: { eyebrow: 'Compliance', title: 'Policies', subtitle: 'Academic, student and institutional policies.' },
+  rti: { eyebrow: 'Compliance', title: 'Right to Information', subtitle: 'Information about making a request under the Right to Information Act.' },
+  'anti-ragging': { eyebrow: 'Compliance', title: 'Anti-ragging', subtitle: "The college's anti-ragging policy and how to report a concern." },
+  grievance: { eyebrow: 'Compliance', title: 'Grievance redressal', subtitle: 'How students and staff can raise a grievance and what happens next.' },
+  icc: { eyebrow: 'Compliance', title: 'Internal Complaints Committee', subtitle: 'Information about the Internal Complaints Committee and how to file a complaint.' },
+};

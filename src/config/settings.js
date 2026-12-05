@@ -1,4 +1,5 @@
-import { site } from './site';
+import { site, navItems, footerInformation, footerCompliance } from './site';
+import { mergeDefaults } from './mergeDefaults';
 
 // Institutional details that staff can edit in the admin (Site settings).
 // The values in src/config/site.js are the defaults, used until a setting is saved.
@@ -26,19 +27,13 @@ export function defaultSettings() {
     history: site.about.history,
     mission: site.about.mission,
     vision: site.about.vision,
+    navItems,
+    footerInformation,
+    footerCompliance,
   };
 }
 
-const isEmpty = (value) =>
-  value == null || (typeof value === 'string' && value.trim() === '') || (Array.isArray(value) && value.length === 0);
-
-// Saved values replace the defaults. An empty saved field keeps the default, so a blank field can't remove the address or phone.
+// Saved values replace the defaults; empty saved fields keep the default.
 export function mergeSettings(stored) {
-  const defaults = defaultSettings();
-  if (!stored) return defaults;
-  const merged = { ...defaults };
-  for (const key of Object.keys(defaults)) {
-    if (!isEmpty(stored[key])) merged[key] = stored[key];
-  }
-  return merged;
+  return mergeDefaults(stored, defaultSettings());
 }

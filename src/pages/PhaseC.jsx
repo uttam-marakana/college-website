@@ -7,9 +7,7 @@ const info = site.info;
 export function Library() {
   return (
     <InfoPage
-      eyebrow="Learning resources"
-      title="Library"
-      intro="Books, journals and digital resources for students and faculty."
+      pageKey="library"
       docCategory="library"
       sections={[
         { title: 'Collections', text: info.library.collections },
@@ -23,9 +21,7 @@ export function Library() {
 export function Placements() {
   return (
     <InfoPage
-      eyebrow="Careers"
-      title="Placements"
-      intro="Placement records and training support, published once verified."
+      pageKey="placements"
       docCategory="placement"
       sections={[
         { title: 'Placement record', text: info.placements.record },
@@ -39,9 +35,7 @@ export function Placements() {
 export function IQAC() {
   return (
     <InfoPage
-      eyebrow="Institution"
-      title="IQAC"
-      intro="The Internal Quality Assurance Cell and its reports."
+      pageKey="iqac"
       docCategory="iqac"
       sections={[
         { title: 'Mandate', text: info.iqac.mandate },
@@ -55,9 +49,7 @@ export function IQAC() {
 export function StudentCorner() {
   return (
     <InfoPage
-      eyebrow="Students"
-      title="Student Corner"
-      intro="Support services, student clubs and how to raise a concern."
+      pageKey="students"
       docCategory="student"
       sections={[
         { title: 'Support services', text: info.students.support },
@@ -69,56 +61,17 @@ export function StudentCorner() {
 }
 
 export function Research() {
-  return (
-    <CollectionPage
-      eyebrow="Institution"
-      title="Research"
-      subtitle="Research projects, publications and academic work."
-      collection="research"
-      detailBase="/research"
-      emptyTitle="Research profiles coming soon"
-      emptyText="Research activity is published here once verified."
-    />
-  );
+  return <CollectionPage pageKey="research" collection="research" detailBase="/research" />;
 }
 
 export function Alumni() {
-  return (
-    <CollectionPage
-      eyebrow="Community"
-      title="Alumni"
-      subtitle="Stories and achievements from our alumni network."
-      collection="alumni"
-      detailBase="/alumni"
-      emptyTitle="Alumni stories coming soon"
-      emptyText="Alumni stories will be shared here with the alumni's consent."
-    />
-  );
+  return <CollectionPage pageKey="alumni" collection="alumni" detailBase="/alumni" />;
 }
 
 export function Careers() {
-  return (
-    <CollectionPage
-      eyebrow="Work with us"
-      title="Careers"
-      subtitle="Current openings at the college."
-      collection="careers"
-      detailBase="/careers"
-      emptyTitle="No open positions right now"
-      emptyText="Vacancies are posted here when they are approved."
-    />
-  );
+  return <CollectionPage pageKey="careers" collection="careers" detailBase="/careers" />;
 }
 
 export function Gallery() {
-  return (
-    <CollectionPage
-      eyebrow="Campus life"
-      title="Gallery"
-      subtitle="Glimpses of life on campus."
-      collection="gallery"
-      emptyTitle="Gallery is being prepared"
-      emptyText="Campus photographs will appear here once they are published."
-    />
-  );
+  return <CollectionPage pageKey="gallery" collection="gallery" />;
 }

@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { fetchPublished } from '../../services/content';
 import { PageHero, GlassCard, SectionHeading, EmptyState, ToBeVerified } from '../common/UI';
 import Reveal from '../motion/Reveal';
+import usePageCopy from '../../hooks/usePageCopy';
 
-// Renders verified-section text (or "To be verified") plus published documents for one category.
-export default function InfoPage({ eyebrow, title, intro, sections, docCategory }) {
+// Page text from Page text (pageKey), section text, and published documents for one category.
+export default function InfoPage({ pageKey, sections, docCategory }) {
+  const copy = usePageCopy(pageKey);
   const [docs, setDocs] = useState(null);
 
   useEffect(() => {
@@ -17,7 +19,7 @@ export default function InfoPage({ eyebrow, title, intro, sections, docCategory 
 
   return (
     <>
-      <PageHero eyebrow={eyebrow} title={title} subtitle={intro} />
+      <PageHero eyebrow={copy.eyebrow} title={copy.title} subtitle={copy.subtitle} />
       <section className="container section" style={{ paddingTop: 16 }}>
         <div className="grid">
           {sections.map((s, i) => (

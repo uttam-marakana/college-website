@@ -349,3 +349,14 @@ If a list fails with "The query requires an index", open the link in the error m
 - **Touch devices:** buttons and menu items are at least 44px, and form text is 16px so iPhones don't zoom in when a field is tapped.
 
 The drawer and its layouts were checked at 390px, 768px and 1280px: 28 checks on opening, closing, scroll locking and navigation, plus overflow checks on every admin screen.
+
+## Dynamic pages and forms (this round)
+
+**Now editable in the admin**
+- **Page text** (21 pages): the small heading, title, introduction and empty-state message for Courses, Departments, Faculty, Notices, News, Events, Research, Alumni, Careers, Gallery, Library, Placements, IQAC, Student Corner, and the seven compliance pages. An empty field keeps the built-in text in `src/config/pageText.js`.
+- **Departments:** stored in Firestore. The course form's Department dropdown lists the departments saved there, so a new department can be used straight away.
+- **Main menu and footer links:** in Site settings, as repeating lists of label and page address.
+
+**Still in code (next rounds):** the homepage text blocks, the admissions steps and wording, the About section headings, the Management message summary, the contact and enquiry form labels, the course and semester section headings, the footer column titles, the login page text, and the search-engine titles and descriptions.
+
+**Setup:** run `npm run seed-courses` once to copy the built-in departments into Firestore, as well as the courses. Deploy the rules after pulling these changes, since Page text is stored in its own collection.

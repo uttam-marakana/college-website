@@ -1,14 +1,12 @@
 import InfoPage from '../components/content/InfoPage';
 
-// Mandatory disclosure, accreditation and policy pages. Text stays "To be verified" until the college confirms it.
-// Documents are uploaded in the admin CMS under the matching category.
+// Mandatory disclosure, accreditation and policy pages. Page text comes from Page text; section text stays
+// "To be verified" until the college confirms it. Documents are uploaded in the admin under the matching category.
 
 export function Disclosure() {
   return (
     <InfoPage
-      eyebrow="Compliance"
-      title="Mandatory disclosure"
-      intro="Institutional information required for public disclosure."
+      pageKey="disclosure"
       docCategory="disclosure"
       sections={[
         { title: 'Institutional information' },
@@ -22,9 +20,7 @@ export function Disclosure() {
 export function Accreditation() {
   return (
     <InfoPage
-      eyebrow="Compliance"
-      title="Accreditation"
-      intro="Affiliation and accreditation status of the college."
+      pageKey="accreditation"
       docCategory="accreditation"
       sections={[
         { title: 'Affiliation', text: 'Affiliated to Saurashtra University.' },
@@ -37,9 +33,7 @@ export function Accreditation() {
 export function Policies() {
   return (
     <InfoPage
-      eyebrow="Compliance"
-      title="Policies"
-      intro="Academic, student and institutional policies."
+      pageKey="policies"
       docCategory="policies"
       sections={[
         { title: 'Academic policies' },
@@ -53,9 +47,7 @@ export function Policies() {
 export function RTI() {
   return (
     <InfoPage
-      eyebrow="Compliance"
-      title="Right to Information"
-      intro="Information about making a request under the Right to Information Act."
+      pageKey="rti"
       docCategory="rti"
       sections={[
         { title: 'Public Information Officer' },
@@ -68,9 +60,7 @@ export function RTI() {
 export function AntiRagging() {
   return (
     <InfoPage
-      eyebrow="Compliance"
-      title="Anti-ragging"
-      intro="The college's anti-ragging policy and how to report a concern."
+      pageKey="anti-ragging"
       docCategory="anti-ragging"
       sections={[
         { title: 'Anti-ragging policy' },
@@ -83,9 +73,7 @@ export function AntiRagging() {
 export function Grievance() {
   return (
     <InfoPage
-      eyebrow="Compliance"
-      title="Grievance redressal"
-      intro="How students and staff can raise a grievance and what happens next."
+      pageKey="grievance"
       docCategory="grievance"
       sections={[
         { title: 'How to raise a grievance' },
@@ -98,9 +86,7 @@ export function Grievance() {
 export function ICC() {
   return (
     <InfoPage
-      eyebrow="Compliance"
-      title="Internal Complaints Committee"
-      intro="Information about the Internal Complaints Committee and how to file a complaint."
+      pageKey="icc"
       docCategory="icc"
       sections={[
         { title: 'Committee members' },

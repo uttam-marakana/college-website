@@ -1,5 +1,7 @@
 import * as Yup from 'yup';
 import { departments, DEGREES, RESOURCE_KINDS } from '../data/academics';
+import { PAGE_DEFAULTS } from '../config/pageText';
+import { defaultSettings } from '../config/settings';
 
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const PDF_TYPES = ['application/pdf'];
@@ -26,6 +28,13 @@ const semesterFields = [
 const syllabusFields = [
   { name: 'label', label: 'Label (e.g. Semesters 1 and 2)', type: 'text', required: true },
   { name: 'url', label: 'PDF link (https://...)', type: 'url', required: true },
+];
+
+// A menu or footer link: a label and the page address it opens.
+const navFields = [
+  { name: 'label', label: 'Label', type: 'text', required: true },
+  { name: 'to', label: 'Page address (e.g. /about)', type: 'text', required: true,
+    pattern: /^\/[a-z0-9\-\/]*$/, patternMessage: 'Start with / and use lowercase letters, numbers and hyphens' },
 ];
 
 // Institutional details, edited on one page (a single document). Empty fields keep the built-in value.
@@ -58,18 +67,32 @@ const settingsFields = [
   { name: 'history', label: 'Our history', type: 'textarea' },
   { name: 'mission', label: 'Mission', type: 'textarea' },
   { name: 'vision', label: 'Vision', type: 'textarea' },
+  { name: 'navItems', label: 'Main menu', type: 'repeater', addLabel: 'Add menu item', itemFields: navFields },
+  { name: 'footerInformation', label: 'Footer: Information links', type: 'repeater', addLabel: 'Add link', itemFields: navFields },
+  { name: 'footerCompliance', label: 'Footer: Compliance links', type: 'repeater', addLabel: 'Add link', itemFields: navFields },
 ];
 
 // One entry per managed Firestore collection. The admin editor and validation are generated from this.
 export const collections = {
-  siteSettings: { label: 'Site settings', singleton: true, fields: settingsFields },
+  siteSettings: { label: 'Site settings', singleton: true, fields: settingsFields, defaultsFor: () => defaultSettings() },
+  pageText: {
+    label: 'Page text',
+    keyed: true,
+    keys: Object.keys(PAGE_DEFAULTS).map((id) => ({ id, label: PAGE_DEFAULTS[id].title })),
+    defaultsFor: (id) => PAGE_DEFAULTS[id],
+    fields: [
+      { name: 'eyebrow', label: 'Small heading above the title', type: 'text' },
+      { name: 'title', label: 'Page title', type: 'text', required: true },
+      { name: 'subtitle', label: 'Introduction (under the title)', type: 'textarea' },
+      { name: 'emptyTitle', label: 'Empty-state heading (when nothing is published)', type: 'text' },
+      { name: 'emptyText', label: 'Empty-state text', type: 'textarea' },
+    ],
+  },
   programs: {
     label: 'Courses',
     fields: [
       ...textBase,
-      { name: 'departmentId', label: 'Department', type: 'select', required: true,
-        options: departments.map((d) => d.id),
-        labels: Object.fromEntries(departments.map((d) => [d.id, d.title])) },
+      { name: 'departmentId', label: 'Department', type: 'select', required: true, optionsFrom: 'departments' },
       { name: 'degree', label: 'Degree', type: 'select', required: true, options: DEGREES },
       { name: 'duration', label: 'Duration', type: 'text' },
       { name: 'note', label: 'Note (shown while semesters are not yet published)', type: 'textarea' },
@@ -161,7 +184,9 @@ function fieldSchema(f) {
     return Yup.array().of(Yup.object(shapeFor(f.itemFields))).default([]);
   }
   let s;
-  if (f.type === 'select') {
+  if (f.type === 'select' && f.optionsFrom) {
+    s = Yup.string();
+  } else if (f.type === 'select') {
     const options = f.required ? f.options : ['', ...f.options];
     s = Yup.string().oneOf(options, 'Choose an option');
   } else if (f.type === 'number') {

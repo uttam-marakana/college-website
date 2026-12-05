@@ -2,17 +2,35 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Formik, Form, Field, ErrorMessage, useFormikContext } from 'formik';
 import { collections, buildSchema, IMAGE_TYPES, PDF_TYPES, MAX_UPLOAD_BYTES } from '../../admin/schemas';
+import { mergeDefaults } from '../../config/mergeDefaults';
 import { blankForm, blankItem, toFormValues, toPayload } from '../../admin/transform';
-import { getAdmin, saveItem, uploadFile } from '../../services/admin';
-import { defaultSettings, mergeSettings } from '../../config/settings';
+import { getAdmin, listAdmin, saveItem, uploadFile } from '../../services/admin';
+import { departments as builtInDepartments } from '../../data/academics';
 
 export default function AdminEdit() {
   const { collection: name, id } = useParams();
   const navigate = useNavigate();
   const cfg = collections[name];
   const isNew = id === 'new';
+  const isKeyed = Boolean(cfg?.keyed || cfg?.singleton);
+  const [optionSets, setOptionSets] = useState({});
   const [initial, setInitial] = useState(null);
   const [error, setError] = useState('');
+
+  // Dropdowns whose options come from Firestore (for example, a course's department).
+  useEffect(() => {
+    if (!cfg) return undefined;
+    let active = true;
+    const sources = cfg.fields.filter((f) => f.optionsFrom);
+    Promise.all(sources.map(async (f) => {
+      const docs = await listAdmin(f.optionsFrom, 'updatedAt').catch(() => []);
+      const list = docs.length
+        ? docs.map((d) => ({ value: d.id, label: d.title }))
+        : builtInDepartments.map((d) => ({ value: d.id, label: d.title }));
+      return [f.name, list];
+    })).then((entries) => { if (active) setOptionSets(Object.fromEntries(entries)); });
+    return () => { active = false; };
+  }, [cfg]);
 
   useEffect(() => {
     if (!cfg) return;
@@ -22,9 +40,11 @@ export default function AdminEdit() {
     }
     getAdmin(name, id)
       .then((data) => {
-        // Site settings open pre-filled with the current values, so staff edit rather than retype.
-        if (cfg.singleton) {
-          setInitial(toFormValues(cfg.fields, mergeSettings(data)));
+        // Keyed documents (site settings, page text) open pre-filled with the current values.
+        if (isKeyed) {
+          const defaults = cfg.defaultsFor?.(id);
+          if (!defaults) setInitial(false);
+          else setInitial(toFormValues(cfg.fields, mergeDefaults(data, defaults)));
         } else if (data) {
           setInitial({ ...toFormValues(cfg.fields, data), publishedAt: data.publishedAt });
         } else {
@@ -43,21 +63,25 @@ export default function AdminEdit() {
   return (
     <>
       <div className="admin-head">
-        <h1>{cfg.singleton ? cfg.label : isNew ? `New ${cfg.label.toLowerCase().replace(/s$/, '')}` : 'Edit item'}</h1>
+        <h1>
+          {cfg.singleton ? cfg.label
+            : cfg.keyed ? (cfg.keys.find((k) => k.id === id)?.label ?? 'Page text')
+            : isNew ? `New ${cfg.label.toLowerCase().replace(/s$/, '')}` : 'Edit item'}
+        </h1>
         {!cfg.singleton && <Link to={`/admin/${name}`}>← Back to the list</Link>}
       </div>
       <Formik
         initialValues={initial}
-        validationSchema={buildSchema(cfg.fields, { withStatus: !cfg.singleton })}
+        validationSchema={buildSchema(cfg.fields, { withStatus: !isKeyed })}
         onSubmit={async (values, { setSubmitting }) => {
           setError('');
           try {
             const extra = values.publishedAt ? { publishedAt: values.publishedAt } : {};
             await saveItem(name, isNew ? null : id, {
               ...toPayload(cfg.fields, values),
-              ...(cfg.singleton ? {} : { status: values.status }),
+              ...(isKeyed ? {} : { status: values.status }),
               ...extra,
-            });
+            }, { keyed: isKeyed });
             navigate(`/admin/${name}`);
           } catch (err) {
             setError(saveErrorMessage(err));
@@ -67,8 +91,8 @@ export default function AdminEdit() {
       >
         {({ isSubmitting }) => (
           <Form className="admin-form" noValidate>
-            {cfg.fields.map((f) => <FieldInput key={f.name} field={f} />)}
-            {!cfg.singleton && (
+            {cfg.fields.map((f) => <FieldInput key={f.name} field={resolveField(f, optionSets)} />)}
+            {!isKeyed && (
               <div className="field">
                 <label htmlFor="status">Status</label>
                 <Field as="select" id="status" name="status">
@@ -217,4 +241,15 @@ function saveErrorMessage(err) {
     return 'Enter a title that contains letters or numbers, so a web address can be created.';
   }
   return 'Could not save. Check your connection and permissions.';
+}
+
+// Fills a dropdown's options from the loaded list, when the field takes its options from Firestore.
+function resolveField(f, optionSets) {
+  if (!f.optionsFrom) return f;
+  const list = optionSets[f.name] ?? [];
+  return {
+    ...f,
+    options: list.map((o) => o.value),
+    labels: Object.fromEntries(list.map((o) => [o.value, o.label])),
+  };
 }

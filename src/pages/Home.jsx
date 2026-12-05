@@ -4,15 +4,15 @@ import Reveal from '../components/motion/Reveal';
 import HeroCarousel from '../components/home/HeroCarousel';
 import ContentCard from '../components/content/ContentCard';
 import { GlassCard, SectionHeading, EmptyState } from '../components/common/UI';
-import { departments } from '../data/academics';
+import useDepartments from '../hooks/useDepartments';
 import { useSettings } from '../components/common/SettingsContext';
 import useCourses from '../hooks/useCourses';
 import useSlides from '../hooks/useSlides';
 import { fetchPublished } from '../services/content';
 
-const statsFor = (courseCount, affiliation) => [
+const statsFor = (courseCount, departmentCount, affiliation) => [
   { label: 'Affiliation', value: affiliation },
-  { label: 'Departments', value: String(departments.length) },
+  { label: 'Departments', value: String(departmentCount) },
   { label: 'Courses', value: String(courseCount) },
   { label: 'Campus', value: 'Free Wi-Fi' },
 ];
@@ -49,9 +49,10 @@ function ContentStrip({ name, base, emptyTitle, emptyText }) {
 
 export default function Home() {
   const courses = useCourses();
+  const departmentList = useDepartments();
   const settings = useSettings();
   const slides = useSlides();
-  const stats = statsFor(courses.length, settings.affiliation);
+  const stats = statsFor(courses.length, departmentList.length, settings.affiliation);
   return (
     <>
       <HeroCarousel slides={slides} />
@@ -116,7 +117,7 @@ export default function Home() {
       <section className="container section">
         <Reveal><SectionHeading eyebrow="Academics" title="Departments and courses" text="Our two departments offer programs across IT and Science." /></Reveal>
         <div className="grid">
-          {departments.map((d, i) => (
+          {departmentList.map((d, i) => (
             <Reveal key={d.id} delay={i * 0.08}>
               <GlassCard>
                 <h3>{d.title}</h3>

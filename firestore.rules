@@ -37,6 +37,12 @@ service cloud.firestore {
     }
 
     // Public site content: visitors read published items only; admins read drafts and write everything.
+    // Page text: public read, admins write.
+    match /pageText/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Site settings: public read, admins write. Empty fields fall back to built-in values in the app.
     match /siteSettings/{id} {
       allow read: if true;
