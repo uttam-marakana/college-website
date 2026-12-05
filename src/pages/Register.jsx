@@ -24,9 +24,9 @@ export default function Register() {
 
   if (submitted || (!loading && user && isPending)) {
     return (
-      <main className="admin-login">
+      <div className="auth-page">
         <SEO title="Create a student account" path="/register" noindex />
-        <div className="glass admin-login-card">
+        <div className="glass auth-card">
           <span className="eyebrow">Sarvodaya College</span>
           <h1>Thank you for registering</h1>
           <p>Your account is waiting for approval. The college office will confirm your access to study material, usually within a few working days.</p>
@@ -34,14 +34,14 @@ export default function Register() {
           <button className="btn btn-ghost" onClick={signOutUser}>Sign out</button>
           <Link className="card-link" to="/">← Back to the college website</Link>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="admin-login register">
+    <div className="auth-page register">
       <SEO title="Create a student account" path="/register" noindex />
-      <div className="glass admin-login-card register-card">
+      <div className="glass auth-card register-card">
         <span className="eyebrow">Sarvodaya College</span>
         <h1>Create a student account</h1>
         <p>Register to access study material. Your account is checked by the college office before access is given.</p>
@@ -91,7 +91,7 @@ export default function Register() {
 
         <p className="muted-note">Already registered? <Link className="card-link" to="/login">Sign in</Link></p>
       </div>
-    </main>
+    </div>
   );
 }
 

@@ -22,9 +22,9 @@ export default function Login() {
   if (!loading && user && isStudent) return <Navigate to={next} replace />;
 
   return (
-    <main className="admin-login">
+    <div className="auth-page">
       <SEO title="Student sign in" path="/login" noindex />
-      <div className="glass admin-login-card">
+      <div className="glass auth-card">
         <span className="eyebrow">Sarvodaya College</span>
         <h1>Student sign in</h1>
         <p>Sign in with your college account to view study material.</p>
@@ -80,6 +80,6 @@ export default function Login() {
         <p className="muted-note">New student? <Link className="card-link" to="/register">Create an account</Link></p>
         <Link className="card-link" to="/programs">← Back to courses</Link>
       </div>
-    </main>
+    </div>
   );
 }
