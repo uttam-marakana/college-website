@@ -1,6 +1,8 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useSettings } from '../common/SettingsContext';
+import useAuth from '../../hooks/useAuth';
+import { signOutUser } from '../../firebase/auth';
 import { routeSeo, applySeoOverride } from '../../config/seo';
 import useCourses from '../../hooks/useCourses';
 import SEO from '../common/SEO';
@@ -10,6 +12,7 @@ export default function SiteLayout() {
   const { pathname } = useLocation();
   const courses = useCourses();
   const settings = useSettings();
+  const { user } = useAuth();
   const { navItems, footerInformation, footerCompliance } = settings;
   const seo = applySeoOverride(routeSeo(pathname), settings.seoPages, pathname);
 
@@ -31,7 +34,14 @@ export default function SiteLayout() {
             <a href={`mailto:${settings.email}`}>{settings.email}</a>
           </div>
           <div className="topbar-social">
-            <Link to="/login">Student login</Link>
+            {user ? (
+              <span className="topbar-account">
+                <span>Signed in as {user.email}</span>
+                <button className="link-btn topbar-signout" onClick={() => signOutUser()}>Sign out</button>
+              </span>
+            ) : (
+              <Link to="/login">Student login</Link>
+            )}
             {settings.social.map((s) => (
               <a key={s.label} href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>
             ))}

@@ -4,6 +4,7 @@ import {
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { db, storage } from '../firebase/config';
 import { slugify } from '../utils/slugify';
+import { chunk } from '../utils/chunk';
 
 // All functions below require an authenticated admin. Firestore and Storage rules enforce this.
 
@@ -75,4 +76,29 @@ export async function uploadFile(folder, file) {
   const fileRef = ref(storage, `${folder}/${Date.now()}-${safeName}`);
   await uploadBytes(fileRef, file, { contentType: file.type });
   return folder.startsWith('private/') ? fileRef.fullPath : getDownloadURL(fileRef);
+}
+
+// Bulk actions. Each batch holds at most 450 writes, below Firestore's limit of 500.
+const BATCH_LIMIT = 450;
+
+// Publishes or unpublishes several records. The first publish sets `publishedAt`, as for single records.
+export async function setStatusMany(name, items, status) {
+  for (const group of chunk(items, BATCH_LIMIT)) {
+    const batch = writeBatch(db);
+    for (const item of group) {
+      const data = { status, updatedAt: serverTimestamp() };
+      if (status === 'published' && !item.publishedAt) data.publishedAt = serverTimestamp();
+      batch.update(doc(db, name, item.id), data);
+    }
+    await batch.commit();
+  }
+}
+
+// Deletes several records.
+export async function removeMany(name, ids) {
+  for (const group of chunk(ids, BATCH_LIMIT)) {
+    const batch = writeBatch(db);
+    for (const id of group) batch.delete(doc(db, name, id));
+    await batch.commit();
+  }
 }

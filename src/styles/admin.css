@@ -171,3 +171,27 @@
 .repeater legend { font-weight: 600; padding: 0 6px; }
 .repeater-item { border-top: 1px dashed rgba(31, 23, 22, .15); padding-top: 12px; display: grid; gap: 10px; }
 .repeater-head { display: flex; justify-content: space-between; align-items: center; }
+
+/* Selection: checkboxes, the bulk-action bar and selected rows */
+.select-cell { width: 44px; }
+.select-cell input[type="checkbox"] { width: 18px; height: 18px; margin: 0; cursor: pointer; accent-color: var(--accent); }
+.admin-table tr.is-selected td { background: rgba(221, 40, 30, .05); }
+.bulk-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  padding: 10px 14px; margin-bottom: 14px;
+  background: #fff; border: 1px solid rgba(221, 40, 30, .25); border-radius: var(--radius-sm);
+  box-shadow: 0 6px 18px rgba(31, 23, 22, .08);
+}
+.bulk-bar .btn { padding: 8px 14px; font-size: .9rem; }
+.btn-danger { color: #fff; background: #c0342b; border: 1px solid #c0342b; }
+.btn-danger:hover { background: #a02a22; }
+.btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+@media (pointer: coarse) {
+  .select-cell input[type="checkbox"] { width: 24px; height: 24px; }
+}
+@media (max-width: 760px) {
+  .admin-table td.select-cell { justify-content: flex-start; padding-top: 0; }
+  .bulk-bar { position: sticky; top: 64px; z-index: 10; }
+}
+
+.admin-account { font-size: .8rem; color: var(--muted); padding: 0 12px; overflow-wrap: anywhere; }

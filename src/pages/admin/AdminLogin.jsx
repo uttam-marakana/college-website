@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { useSearchParams, Navigate } from 'react-router-dom';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import SEO from '../../components/common/SEO';
@@ -14,6 +14,8 @@ const schema = Yup.object({
 
 export default function AdminLogin() {
   const { loading, user, isAdmin } = useAuth();
+  const [params] = useSearchParams();
+  const timedOut = params.get('reason') === 'timeout';
   const [error, setError] = useState('');
 
   if (!loading && user && isAdmin) return <Navigate to="/admin" replace />;
@@ -31,12 +33,12 @@ export default function AdminLogin() {
           </p>
         ) : (
           <Formik
-            initialValues={{ email: '', password: '' }}
+            initialValues={{ email: '', password: '', remember: true }}
             validationSchema={schema}
             onSubmit={async (values, { setSubmitting }) => {
               setError('');
               try {
-                await signIn(values.email, values.password);
+                await signIn(values.email, values.password, { remember: values.remember });
               } catch {
                 setError('Sign-in failed. Check your email and password.');
               }
@@ -55,6 +57,7 @@ export default function AdminLogin() {
                   <Field id="password" name="password" type="password" autoComplete="current-password" />
                   <ErrorMessage name="password" component="div" className="field-error" />
                 </div>
+                {timedOut && <p className="signin-notice">You were signed out after a period of inactivity. Please sign in again.</p>}
                 {error && <p role="alert" className="form-status err">{error}</p>}
                 {!loading && user && !isAdmin && (
                   <p role="alert" className="form-status err">
@@ -62,6 +65,10 @@ export default function AdminLogin() {
                     <button type="button" className="link-btn" onClick={signOutUser}>Sign out</button>
                   </p>
                 )}
+                <label className="keep-signed-in">
+                  <Field type="checkbox" name="remember" />
+                  Keep me signed in on this device
+                </label>
                 <button className="btn btn-primary" type="submit" disabled={isSubmitting}>
                   {isSubmitting ? 'Signing in…' : 'Sign in'}
                 </button>

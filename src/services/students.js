@@ -1,5 +1,6 @@
 import { createUserWithEmailAndPassword, deleteUser } from 'firebase/auth';
-import { doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { doc, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { chunk } from '../utils/chunk';
 import { auth, db } from '../firebase/config';
 
 // Creates the login and the student profile. New students start with access "pending";
@@ -37,4 +38,22 @@ export function registerErrorMessage(err) {
   if (code === 'auth/weak-password') return 'Choose a stronger password (at least 8 characters).';
   if (code === 'auth/invalid-email') return 'Enter a valid email address.';
   return 'Could not create your account. Please try again.';
+}
+
+// Admin: approve or suspend several students at once.
+export async function updateStudentAccessMany(ids, access) {
+  for (const group of chunk(ids, 450)) {
+    const batch = writeBatch(db);
+    for (const id of group) batch.update(doc(db, 'students', id), { access, updatedAt: serverTimestamp() });
+    await batch.commit();
+  }
+}
+
+// Admin: remove several student profiles. The login itself stays; without a profile the student has no access.
+export async function removeStudents(ids) {
+  for (const group of chunk(ids, 450)) {
+    const batch = writeBatch(db);
+    for (const id of group) batch.delete(doc(db, 'students', id));
+    await batch.commit();
+  }
 }

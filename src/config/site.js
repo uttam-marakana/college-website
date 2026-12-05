@@ -96,6 +96,7 @@ export const navItems = [
 ];
 
 export const footerInformation = [
+  { to: '/login', label: 'Student login' },
   { to: '/management', label: 'Management desk' },
   { to: '/notices', label: 'Notices' },
   { to: '/news', label: 'News' },

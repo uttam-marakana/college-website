@@ -148,6 +148,8 @@ Firebase's web config values are public by design. Access is controlled by the s
 
 Students who registered but aren't approved see a "waiting for approval" message when they sign in.
 
+The sign-in and registration pages never redirect on their own. A student who is already signed in sees a "You are signed in" card with a Continue button. After signing in on the sign-in page, they're taken back to the page they came from.
+
 Admins are not self-registered. Create their accounts in the Firebase Console and assign the admin role with the script below.
 
 ### Admin accounts
@@ -206,6 +208,16 @@ The material appears on that semester's page for signed-in students.
 - **Page text:** the heading and introduction for each listing and service page. Leave a field empty to use the built-in text.
 - **Page sections:** the headings and texts of the service and compliance pages.
 - **Admissions page** and **Compliance and student contacts**: as described in the table above.
+
+### Selecting several records
+
+In the list for any content section (courses, notices, news, events, and the others), tick one or more rows, or tick the header box to select every row. A bar appears with bulk actions:
+- **Publish** or **Move to draft**: changes the status of every selected record.
+- **Delete**: asks for confirmation, then deletes the selected records.
+
+Each row also has a **Publish / Unpublish** link for a single record, alongside **Edit** and **Delete**.
+
+In **Admin → Students**, the same selection applies. You can **Approve**, **Suspend**, or **Remove profiles** for several students at once. Removing a profile removes the student's access, but not their login. Delete the login itself in the Firebase Console (Authentication → Users) if needed.
 
 ### Publishing
 
@@ -427,3 +439,17 @@ Scripts that use Firebase Admin need `GOOGLE_APPLICATION_CREDENTIALS` (path to t
 ## Support
 
 For changes to the content of the site, use the admin panel. For changes to layout, colours, or functionality, edit the code and follow the build and test steps above.
+
+## Updates, sessions and caching
+
+**Updates.** Each build gets a unique id, written to `public/version.json` and to the app. When a visitor has an older copy open, the site shows a notice with a **Refresh** button. The check runs when the page opens, every five minutes, and when the tab comes back into view. The site never reloads by itself, so nothing is lost mid-edit.
+
+**Caching.** `vercel.json` and `firebase.json` tell browsers to revalidate pages and never cache `version.json`. Built JavaScript and CSS files have new names with each build, so they can be cached for a long time safely. Visitors should not need to clear their cache after an update.
+
+**Sign-in sessions.**
+- **Keep me signed in on this device:** ticked (the default), the session survives closing the browser. Unticked, it ends when the tab is closed.
+- **Inactivity:** admins are signed out after 30 minutes without activity, and students after 60. One minute before, a warning appears with a **Stay signed in** button. Any mouse, keyboard, touch, or scroll activity resets the timer.
+- After an automatic sign-out, the sign-in page explains why.
+- The limits are set in `src/config/session.js`.
+
+**Who is signed in.** The admin sidebar shows the signed-in email. The public site shows it in the top bar, with a **Sign out** link.

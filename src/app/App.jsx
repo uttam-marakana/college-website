@@ -2,6 +2,8 @@ import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import SiteLayout from '../components/layout/SiteLayout';
 import RequireAdmin from '../components/auth/RequireAdmin';
+import UpdateBanner from '../components/common/UpdateBanner';
+import SessionGuard from '../components/common/SessionGuard';
 import Home from '../pages/Home';
 import { departments, programs } from '../data/academics';
 import CourseList from '../pages/CourseList';
@@ -43,6 +45,8 @@ const detail = (collection, base, label, fallback) => (
 export default function App() {
   return (
     <Suspense fallback={<p className="container section">Loading…</p>}>
+      <UpdateBanner />
+      <SessionGuard />
       <Routes>
         <Route path="admin/login" element={<AdminLogin />} />
         <Route path="admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>

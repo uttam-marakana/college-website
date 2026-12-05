@@ -1,8 +1,13 @@
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import {
+  browserLocalPersistence, browserSessionPersistence, onAuthStateChanged, setPersistence,
+  signInWithEmailAndPassword, signOut,
+} from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from './config';
 
-export function signIn(email, password) {
+// "Keep me signed in" stays signed in after the browser closes. Otherwise the session ends with the tab.
+export async function signIn(email, password, { remember = true } = {}) {
+  await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
   return signInWithEmailAndPassword(auth, email, password);
 }
 

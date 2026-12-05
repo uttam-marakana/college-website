@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import SEO from '../components/common/SEO';
 import useAuth from '../hooks/useAuth';
@@ -20,7 +20,23 @@ export default function Register() {
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  if (!loading && user && isStudent) return <Navigate to="/programs" replace />;
+  // Signed-in students see a card instead of being redirected, so the page is always visible.
+  if (!loading && user && isStudent) {
+    return (
+      <div className="auth-page">
+        <SEO title="Create a student account" path="/register" noindex />
+        <div className="glass auth-card">
+          <span className="eyebrow">Sarvodaya College</span>
+          <h1>You already have an account</h1>
+          <p>Signed in as <strong>{user.email}</strong>.</p>
+          <div className="hero-actions">
+            <Link className="btn btn-primary" to="/programs">Go to courses</Link>
+          </div>
+          <button className="link-btn" onClick={signOutUser}>Sign out</button>
+        </div>
+      </div>
+    );
+  }
 
   if (submitted || (!loading && user && isPending)) {
     return (

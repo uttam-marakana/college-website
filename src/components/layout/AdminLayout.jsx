@@ -3,11 +3,13 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import SEO from '../common/SEO';
 import { collections } from '../../admin/schemas';
 import { signOutUser } from '../../firebase/auth';
+import useAuth from '../../hooks/useAuth';
 
 // Desktop: a fixed sidebar. Tablet and phone: a top bar whose menu button opens the sidebar as a drawer.
 export default function AdminLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const menuButton = useRef(null);
   const sidebar = useRef(null);
@@ -75,6 +77,7 @@ export default function AdminLayout() {
         </nav>
 
         <div className="admin-foot">
+          {user && <span className="admin-account" title={user.email}>Signed in as {user.email}</span>}
           <NavLink to="/">View public site</NavLink>
           <button className="btn btn-ghost" onClick={handleSignOut}>Sign out</button>
         </div>
