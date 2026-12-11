@@ -33,7 +33,7 @@ export async function saveItem(name, id, values, { keyed = false } = {}) {
 }
 
 async function writeItem(name, id, values, { keyed = false } = {}) {
-  const { id: _ignored, createdAt, updatedAt, ...data } = values;
+  const { id: _ignored, createdAt: _createdAt, updatedAt: _updatedAt, ...data } = values;
 
   // Keyed documents (site settings, page text) have a fixed id and are saved by merging.
   if (keyed) {

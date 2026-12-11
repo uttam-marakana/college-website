@@ -8,7 +8,7 @@ import { SpeedInsights } from '@vercel/speed-insights/react';
 import SessionGuard from '../components/common/SessionGuard';
 import NoticePopup from '../components/common/NoticePopup';
 import Home from '../pages/Home';
-import { departments, programs } from '../data/academics';
+import { departments } from '../data/academics';
 import CourseList from '../pages/CourseList';
 import CourseDetail from '../pages/CourseDetail';
 import SemesterPage from '../pages/SemesterPage';

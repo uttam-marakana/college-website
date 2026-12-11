@@ -1,3 +1,4 @@
+import RichText from '../common/RichText';
 import { useEffect, useState } from 'react';
 import { fetchPublished } from '../../services/content';
 import { PageHero, GlassCard, SectionHeading, EmptyState, ToBeVerified } from '../common/UI';
@@ -34,7 +35,7 @@ export default function InfoPage({ pageKey, docCategory }) {
             <Reveal key={`${s.title}-${i}`} delay={i * 0.06}>
               <GlassCard>
                 <h2 className="card-title">{s.title}</h2>
-                <p>{s.text || <ToBeVerified />}</p>
+                {s.text ? <RichText value={s.text} /> : <p><ToBeVerified /></p>}
               </GlassCard>
             </Reveal>
           ))}

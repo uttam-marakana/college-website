@@ -1,5 +1,5 @@
 import * as Yup from 'yup';
-import { departments, DEGREES, RESOURCE_KINDS } from '../data/academics';
+import { DEGREES, RESOURCE_KINDS } from '../data/academics';
 import { PAGE_DEFAULTS } from '../config/pageText';
 import { defaultSettings } from '../config/settings';
 import { ADMISSIONS_DEFAULTS, CONTACT_DEFAULTS, PAGE_SECTIONS } from '../config/contentDefaults';
@@ -104,15 +104,15 @@ export const collections = {
     fields: [
       { name: 'steps', label: 'Application steps', type: 'repeater', addLabel: 'Add step', itemFields: [
         { name: 'title', label: 'Step title', type: 'text', required: true },
-        { name: 'text', label: 'What happens', type: 'textarea', required: true },
+        { name: 'text', label: 'What happens', type: 'richtext', required: true },
       ] },
-      { name: 'eligibility', label: 'Eligibility', type: 'textarea' },
+      { name: 'eligibility', label: 'Eligibility', type: 'richtext' },
       { name: 'dates', label: 'Important dates', type: 'repeater', addLabel: 'Add date', itemFields: [
         { name: 'label', label: 'Event (e.g. Application opens)', type: 'text', required: true },
         { name: 'date', label: 'Date (e.g. 15 January 2027)', type: 'text', required: true },
       ] },
       { name: 'documents', label: 'Documents required (one per line)', type: 'lines' },
-      { name: 'fees', label: 'Fees', type: 'textarea' },
+      { name: 'fees', label: 'Fees', type: 'richtext' },
     ],
   },
   contacts: {
@@ -136,7 +136,7 @@ export const collections = {
     fields: [
       { name: 'sections', label: 'Sections (heading and text)', type: 'repeater', addLabel: 'Add section', itemFields: [
         { name: 'title', label: 'Heading', type: 'text', required: true },
-        { name: 'text', label: 'Text', type: 'textarea' },
+        { name: 'text', label: 'Text', type: 'richtext' },
       ] },
     ],
   },

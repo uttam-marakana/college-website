@@ -18,7 +18,7 @@ const db = getFirestore();
 let written = 0;
 let skipped = 0;
 for (const course of programs) {
-  const { id, departmentName, ...data } = course;
+  const { id, departmentName: _departmentName, ...data } = course;
   const ref = db.collection('programs').doc(id);
   const existing = await ref.get();
   if (existing.exists && !force) {

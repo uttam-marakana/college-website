@@ -660,7 +660,9 @@ npx vercel --prod
 
 ## Admin features
 
-**Rich text.** Long-text fields (for example, the body of a news item, event, notice, or department) have a formatting toolbar: bold, italic, underline, bulleted and numbered lists, links, and clear formatting. Pasted text keeps no formatting from other sites. Saved text is cleaned before it's stored and again before it's shown, so scripts and unsafe links are removed. Older plain-text content still displays, with blank lines as paragraphs.
+**Rich text.** These fields have a formatting toolbar: the body of news items, events, notices, departments and similar pages; the About overview, history, mission and vision; the admissions steps, eligibility and fees; the text of page sections; and study-material notes: bold, italic, underline, bulleted and numbered lists, links, and clear formatting. Pasted text keeps no formatting from other sites. Saved text is cleaned before it's stored and again before it's shown, so scripts and unsafe links are removed. Older plain-text content still displays, with blank lines as paragraphs.
+
+These fields stay plain text, because they're shown in places that can't display formatting (search results, the footer, card summaries, page headings): search descriptions, the footer description, the campus and contact address, card summaries, the network description, the page introduction and empty-state text, gallery captions, homepage slide text, and course notes.
 
 **Draft preview.** Click **Show preview** in any editor to see the item as it will look on the public site. Drafts are marked clearly and are not visible to the public until published.
 

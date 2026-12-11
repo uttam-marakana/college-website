@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Formik, Form, Field, ErrorMessage, useFormikContext } from 'formik';
+import { Formik, Form, Field, ErrorMessage, getIn, useFormikContext } from 'formik';
 import { collections, buildSchema, IMAGE_TYPES, PDF_TYPES, MAX_UPLOAD_BYTES } from '../../admin/schemas';
 import { mergeDefaults } from '../../config/mergeDefaults';
 import { blankForm, blankItem, toFormValues, toPayload } from '../../admin/transform';
@@ -9,7 +9,9 @@ import { uploadFile } from '../../services/files';
 import { affectsPublicSite, scheduleRebuild } from '../../services/rebuild';
 import { departments as builtInDepartments, programs as builtInPrograms } from '../../data/academics';
 import RichText from '../../components/common/RichText';
-import { plainToHtml, sanitizeRich, toDisplayHtml } from '../../utils/richText';
+import { storedFilesOf } from '../../services/fileRefs';
+import { deleteStoredFiles } from '../../services/files';
+import { sanitizeRich, toDisplayHtml } from '../../utils/richText';
 
 export default function AdminEdit() {
   const { collection: name, id } = useParams();
@@ -22,6 +24,8 @@ export default function AdminEdit() {
   const [initial, setInitial] = useState(null);
   const [error, setError] = useState('');
   const [showPreview, setShowPreview] = useState(false);
+  // The record as it was loaded, so files it no longer uses can be removed after saving.
+  const original = useRef(null);
 
   // Dropdowns whose options come from Firestore (for example, a course's department).
   useEffect(() => {
@@ -47,6 +51,7 @@ export default function AdminEdit() {
     }
     getAdmin(name, id)
       .then((data) => {
+        original.current = data ?? null;
         // Keyed documents (site settings, page text) open pre-filled with the current values.
         if (isKeyed) {
           const defaults = cfg.defaultsFor?.(id);
@@ -84,11 +89,18 @@ export default function AdminEdit() {
           setError('');
           try {
             const extra = values.publishedAt ? { publishedAt: values.publishedAt } : {};
-            await saveItem(name, isNew ? null : id, {
+            const payload = {
               ...toPayload(cfg.fields, values),
               ...(hideStatus ? {} : { status: values.status }),
               ...extra,
-            }, { keyed: isKeyed });
+            };
+            await saveItem(name, isNew ? null : id, payload, { keyed: isKeyed });
+            // A file that the record used to hold but no longer does (for example, a replaced PDF) is removed from storage.
+            const kept = storedFilesOf(payload);
+            const dropped = isNew ? [] : storedFilesOf(original.current ?? {}).filter(
+              (old) => !kept.some((k) => k.kind === old.kind && k.value === old.value),
+            );
+            if (dropped.length) await deleteStoredFiles(dropped);
             if (affectsPublicSite(name)) scheduleRebuild();
             navigate(`/admin/${name}`);
           } catch (err) {
@@ -136,7 +148,7 @@ function FieldInput({ field: f, prefix = '' }) {
   const id = `f-${name.replace(/[^a-zA-Z0-9]+/g, '-')}`;
   if (f.type === 'image' || f.type === 'file') return <UploadField field={f} />;
   if (f.type === 'repeater') return <RepeaterField field={f} />;
-  if (f.type === 'richtext') return <RichTextField field={f} />;
+  if (f.type === 'richtext') return <RichTextField field={f} prefix={prefix} />;
 
   return (
     <div className="field">
@@ -283,19 +295,35 @@ function resolveField(f, optionSets, values = {}) {
 }
 
 // Formatting toolbar and editable area for long text. The saved value is cleaned HTML.
-function RichTextField({ field: f }) {
+// Works inside repeating lists too: the full field name (including the list position) is used.
+function RichTextField({ field: f, prefix = '' }) {
   const { values, setFieldValue } = useFormikContext();
+  const name = `${prefix}${f.name}`;
+  const id = `f-${name.replace(/[^a-zA-Z0-9]+/g, '-')}`;
+  const value = getIn(values, name) ?? '';
   const editor = useRef(null);
-  const initial = useRef(values[f.name]);
-  const id = `f-${f.name}`;
+  // The last value the editor produced or displayed. Used to tell an outside change (such as removing a list entry) from the editor's own edits.
+  const lastShown = useRef(value);
 
-  // Fill the editor once, from the saved text.
   useEffect(() => {
-    if (editor.current) editor.current.innerHTML = toDisplayHtml(initial.current ?? '');
+    if (editor.current) {
+      editor.current.innerHTML = toDisplayHtml(value);
+      lastShown.current = value;
+    }
   }, []);
 
+  useEffect(() => {
+    if (editor.current && document.activeElement !== editor.current && value !== lastShown.current) {
+      editor.current.innerHTML = toDisplayHtml(value);
+      lastShown.current = value;
+    }
+  }, [value]);
+
   function sync() {
-    if (editor.current) setFieldValue(f.name, sanitizeRich(editor.current.innerHTML));
+    if (!editor.current) return;
+    const html = sanitizeRich(editor.current.innerHTML);
+    lastShown.current = html;
+    setFieldValue(name, html);
   }
 
   function run(command, argument) {

@@ -5,7 +5,6 @@ import useAuth from '../hooks/useAuth';
 import useCourses from '../hooks/useCourses';
 import { findSemester } from '../utils/courses';
 import { fetchResources } from '../services/content';
-import { openPrivateFile } from '../services/files';
 import { RESOURCE_KINDS } from '../data/academics';
 import { GlassCard, EmptyState, SectionHeading } from '../components/common/UI';
 import SEO from '../components/common/SEO';
@@ -132,7 +131,7 @@ export default function SemesterPage() {
                     {r.summary && <p>{r.summary}</p>}
                     {r.body && <p className="challenge-body">{r.body}</p>}
                     {r.filePath && (
-                      <button className="btn btn-ghost" onClick={() => openPrivateFile(r.filePath).catch((err) => alert(err.message))}>
+                      <button className="btn btn-ghost" onClick={() => import('../services/files').then((m) => m.openPrivateFile(r.filePath)).catch((err) => alert(err.message))}>
                         Open file
                       </button>
                     )}

@@ -1,3 +1,4 @@
+import RichText from '../components/common/RichText';
 import { useText } from '../components/common/SettingsContext';
 import { Link } from 'react-router-dom';
 import { PageHero, GlassCard, SectionHeading, ToBeVerified } from '../components/common/UI';
@@ -24,7 +25,7 @@ export default function Admissions() {
               <GlassCard>
                 <span className="step-number">{i + 1}</span>
                 <h3>{s.title}</h3>
-                <p>{s.text}</p>
+                <RichText value={s.text} />
               </GlassCard>
             </Reveal>
           ))}
@@ -37,7 +38,7 @@ export default function Admissions() {
           <Reveal>
             <GlassCard>
               <h3>{t('admissions.eligibility')}</h3>
-              <p>{a.eligibility || <ToBeVerified />}</p>
+              {a.eligibility ? <RichText value={a.eligibility} /> : <p><ToBeVerified /></p>}
             </GlassCard>
           </Reveal>
           <Reveal delay={0.08}>
@@ -65,7 +66,7 @@ export default function Admissions() {
           <Reveal>
             <GlassCard style={{ marginTop: 16 }}>
               <h3>{t('admissions.fees')}</h3>
-              <p>{a.fees}</p>
+              <RichText value={a.fees} />
             </GlassCard>
           </Reveal>
         )}
