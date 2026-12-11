@@ -3,6 +3,7 @@ import { departments, DEGREES, RESOURCE_KINDS } from '../data/academics';
 import { PAGE_DEFAULTS } from '../config/pageText';
 import { defaultSettings } from '../config/settings';
 import { ADMISSIONS_DEFAULTS, CONTACT_DEFAULTS, PAGE_SECTIONS } from '../config/contentDefaults';
+import { TEXT_DEFAULTS, TEXT_VALUES } from '../config/uiText';
 
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const PDF_TYPES = ['application/pdf'];
@@ -90,6 +91,12 @@ const settingsFields = [
 // One entry per managed Firestore collection. The admin editor and validation are generated from this.
 export const collections = {
   siteSettings: { label: 'Site settings', singleton: true, fields: settingsFields, defaultsFor: () => defaultSettings() },
+  siteText: {
+    label: 'Site text',
+    singleton: true,
+    defaultsFor: () => TEXT_VALUES,
+    fields: Object.entries(TEXT_DEFAULTS).map(([name, t]) => ({ name, label: t.label, type: t.multiline ? 'textarea' : 'text' })),
+  },
   admissions: {
     label: 'Admissions page',
     singleton: true,

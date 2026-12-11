@@ -3,12 +3,14 @@ import { fetchPublished } from '../../services/content';
 import { PageHero, GlassCard, SectionHeading, EmptyState, ToBeVerified } from '../common/UI';
 import Reveal from '../motion/Reveal';
 import usePageCopy from '../../hooks/usePageCopy';
+import { useText } from '../common/SettingsContext';
 import useSavedDocument from '../../hooks/useSavedDocument';
 import { PAGE_SECTIONS, CONTACT_DEFAULTS, CONTACT_FIELD } from '../../config/contentDefaults';
 
 // A service or compliance page. Title and intro come from Page text, section headings and texts from
 // Page sections, contacts from Compliance and student contacts, and documents from the documents list.
 export default function InfoPage({ pageKey, docCategory }) {
+  const t = useText();
   const copy = usePageCopy(pageKey);
   const { sections } = useSavedDocument('pageSections', pageKey, { sections: PAGE_SECTIONS[pageKey] ?? [] });
   const contacts = useSavedDocument('contacts', 'main', CONTACT_DEFAULTS);
@@ -31,7 +33,7 @@ export default function InfoPage({ pageKey, docCategory }) {
           {sections.map((s, i) => (
             <Reveal key={`${s.title}-${i}`} delay={i * 0.06}>
               <GlassCard>
-                <h3>{s.title}</h3>
+                <h2 className="card-title">{s.title}</h2>
                 <p>{s.text || <ToBeVerified />}</p>
               </GlassCard>
             </Reveal>
@@ -41,12 +43,12 @@ export default function InfoPage({ pageKey, docCategory }) {
 
       {people && (
         <section className="container section">
-          <Reveal><SectionHeading eyebrow="Contacts" title="Who to contact" /></Reveal>
+          <Reveal><SectionHeading eyebrow={t('service.contacts.eyebrow')} title={t('service.contacts.title')} /></Reveal>
           {pageKey === 'anti-ragging' && contacts.antiRaggingHelpline && (
             <Reveal><p className="helpline"><strong>Helpline:</strong> {contacts.antiRaggingHelpline}</p></Reveal>
           )}
           {people.length === 0 ? (
-            <Reveal><EmptyState title="Contact details coming soon" text="The college will publish the contact details for this section." /></Reveal>
+            <Reveal><EmptyState title={t('service.contacts.none.title')} text={t('service.contacts.none.text')} /></Reveal>
           ) : (
             <div className="grid">
               {people.map((p, i) => (
@@ -65,10 +67,10 @@ export default function InfoPage({ pageKey, docCategory }) {
       )}
 
       <section className="container section">
-        <Reveal><SectionHeading eyebrow="Documents" title="Downloads and reports" /></Reveal>
+        <Reveal><SectionHeading eyebrow={t('service.documents.eyebrow')} title={t('service.documents.title')} /></Reveal>
         {docs === null && <p>Loading…</p>}
         {docs?.length === 0 && (
-          <Reveal><EmptyState title="No documents yet" text="Documents are published here by the college office once they are approved." /></Reveal>
+          <Reveal><EmptyState title={t('service.documents.none.title')} text={t('service.documents.none.text')} /></Reveal>
         )}
         {docs?.length > 0 && (
           <div className="doc-list">
@@ -80,7 +82,7 @@ export default function InfoPage({ pageKey, docCategory }) {
                     {d.summary && <p>{d.summary}</p>}
                   </div>
                   {d.fileUrl && (
-                    <a className="btn btn-ghost" href={d.fileUrl} target="_blank" rel="noopener noreferrer">Open</a>
+                    <a className="btn btn-ghost" href={d.fileUrl} target="_blank" rel="noopener noreferrer">{t('service.open')}</a>
                   )}
                 </GlassCard>
               </Reveal>

@@ -1,9 +1,11 @@
+import { useText } from '../components/common/SettingsContext';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 import useCourses from '../hooks/useCourses';
 import { findSemester } from '../utils/courses';
 import { fetchResources } from '../services/content';
+import { openPrivateFile } from '../services/files';
 import { RESOURCE_KINDS } from '../data/academics';
 import { GlassCard, EmptyState, SectionHeading } from '../components/common/UI';
 import SEO from '../components/common/SEO';
@@ -12,6 +14,7 @@ import Reveal from '../components/motion/Reveal';
 // One semester of one course. Subjects, languages and skills are public.
 // Study material (old papers, study PDFs, coding challenges) is shown to signed-in students only.
 export default function SemesterPage() {
+  const t = useText();
   const { id, semesterId } = useParams();
   const { pathname } = useLocation();
   const course = useCourses().find((c) => c.id === id);
@@ -42,7 +45,7 @@ export default function SemesterPage() {
     return (
       <section className="container section">
         <SEO title="Not available" noindex />
-        <EmptyState title="Semester not found" text="This semester does not exist for this course." />
+        <EmptyState title={t('sem.notFound.title')} text={t('sem.notFound.text')} />
         <p style={{ marginTop: 16 }}><Link className="card-link" to="/programs">← Back to courses</Link></p>
       </section>
     );
@@ -65,7 +68,7 @@ export default function SemesterPage() {
       <div className="split" style={{ alignItems: 'start' }}>
         <Reveal>
           <GlassCard>
-            <h2 style={{ fontSize: '1.15rem' }}>Subjects</h2>
+            <h2 style={{ fontSize: '1.15rem' }}>{t('sem.subjects')}</h2>
             <ul className="check-list">
               {sem.subjects.map((s) => <li key={s}>{s}</li>)}
             </ul>
@@ -73,47 +76,47 @@ export default function SemesterPage() {
         </Reveal>
         <Reveal delay={0.1}>
           <GlassCard>
-            <h3>Languages used</h3>
+            <h3>{t('sem.languages')}</h3>
             <div className="chips">
               {sem.languages.map((l) => <span key={l} className="chip">{l}</span>)}
             </div>
-            <h3 style={{ marginTop: 18 }}>Where these skills help</h3>
+            <h3 style={{ marginTop: 18 }}>{t('sem.helps')}</h3>
             <ul className="check-list">
               {sem.helpfulFor.map((h) => <li key={h}>{h}</li>)}
             </ul>
-            <p className="muted-note">Languages and skills are indicative. The department confirms them each year.</p>
+            <p className="muted-note">{t('sem.indicative')}</p>
           </GlassCard>
         </Reveal>
       </div>
 
       <section className="study-material">
         <Reveal>
-          <SectionHeading eyebrow="For students" title="Study material" text="Old question papers, study PDFs and coding challenges for this semester." />
+          <SectionHeading eyebrow={t('sem.study.eyebrow')} title={t('sem.study.title')} text={t('sem.study.text')} />
         </Reveal>
 
-        {loading && <p>Checking your access…</p>}
+        {loading && <p>{t('sem.checking')}</p>}
 
         {!loading && !user && (
           <Reveal>
             <GlassCard className="cta">
-              <h3>Sign in to view study material</h3>
-              <p>Study material is available to enrolled students. Sign in with your college account.</p>
-              <Link className="btn btn-primary" to="/login" state={{ from: pathname }}>Student sign in</Link>
+              <h3>{t('sem.signin.title')}</h3>
+              <p>{t('sem.signin.text')}</p>
+              <Link className="btn btn-primary" to="/login" state={{ from: pathname }}>{t('sem.signin.button')}</Link>
             </GlassCard>
           </Reveal>
         )}
 
         {!loading && user && !isStudent && (
           <Reveal>
-            <EmptyState title="No student access" text="This account is not enabled for student material. Contact the college office if you think this is a mistake." />
+            <EmptyState title={t('sem.noAccess.title')} text={t('sem.noAccess.text')} />
           </Reveal>
         )}
 
-        {canView && resources === null && <p>Loading study material…</p>}
+        {canView && resources === null && <p>{t('sem.loading')}</p>}
         {canView && error && <p role="alert" className="form-status err">{error}</p>}
 
         {canView && resources?.length === 0 && !error && (
-          <Reveal><EmptyState title="Nothing published yet" text="Study material for this semester has not been published yet." /></Reveal>
+          <Reveal><EmptyState title={t('sem.empty.title')} text={t('sem.empty.text')} /></Reveal>
         )}
 
         {canView && resources?.length > 0 && RESOURCE_KINDS.map((kind) => {
@@ -128,8 +131,10 @@ export default function SemesterPage() {
                     <h4>{r.title}</h4>
                     {r.summary && <p>{r.summary}</p>}
                     {r.body && <p className="challenge-body">{r.body}</p>}
-                    {r.fileUrl && (
-                      <a className="btn btn-ghost" href={r.fileUrl} target="_blank" rel="noopener noreferrer">Open file</a>
+                    {r.filePath && (
+                      <button className="btn btn-ghost" onClick={() => openPrivateFile(r.filePath).catch((err) => alert(err.message))}>
+                        Open file
+                      </button>
                     )}
                   </GlassCard>
                 ))}

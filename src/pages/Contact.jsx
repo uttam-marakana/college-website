@@ -4,7 +4,7 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { PageHero, GlassCard } from '../components/common/UI';
 import Reveal from '../components/motion/Reveal';
-import { useSettings } from '../components/common/SettingsContext';
+import { useSettings, useText } from '../components/common/SettingsContext';
 
 const schema = Yup.object({
   name: Yup.string().trim().min(2, 'Please enter your name').required('Name is required'),
@@ -15,14 +15,15 @@ const schema = Yup.object({
 
 export default function Contact() {
   const settings = useSettings();
+  const t = useText();
   return (
     <>
-      <PageHero eyebrow="Contact" title="Send us an enquiry" subtitle="Tell us what you would like to know and our office will respond." />
+      <PageHero eyebrow={t('contact.eyebrow')} title={t('contact.title')} subtitle={t('contact.subtitle')} />
       <section className="container section" style={{ paddingTop: 16 }}>
         <div className="split">
           <Reveal>
             <GlassCard>
-              <h3>Reach the college</h3>
+              <h2 className="card-title">{t('contact.reach')}</h2>
               <p>Phone: {settings.phone}</p>
               <p>Mobile: {settings.mobile}</p>
               <p>Email: {settings.email}</p>
@@ -55,24 +56,24 @@ export default function Contact() {
                       createdAt: serverTimestamp(),
                     });
                     resetForm();
-                    setStatus({ ok: true, msg: 'Thank you. Your enquiry has been received.' });
+                    setStatus({ ok: true, msg: t('contact.success') });
                   } catch {
-                    setStatus({ ok: false, msg: 'Something went wrong. Please try again.' });
+                    setStatus({ ok: false, msg: t('contact.error') });
                   }
                 }}
               >
                 {({ isSubmitting, status }) => (
                   <Form className="form" noValidate>
-                    <Input name="name" label="Full name" />
-                    <Input name="email" label="Email" type="email" />
-                    <Input name="phone" label="Phone (optional)" type="tel" />
+                    <Input name="name" label={t('contact.label.name')} />
+                    <Input name="email" label={t('contact.label.email')} type="email" />
+                    <Input name="phone" label={t('contact.label.phone')} type="tel" />
                     <div className="field">
-                      <label htmlFor="message">Message</label>
+                      <label htmlFor="message">{t('contact.label.message')}</label>
                       <Field as="textarea" id="message" name="message" />
                       <ErrorMessage name="message" component="div" className="field-error" />
                     </div>
                     <button className="btn btn-primary" type="submit" disabled={isSubmitting}>
-                      {isSubmitting ? 'Sending…' : 'Send enquiry'}
+                      {isSubmitting ? 'Sending…' : t('contact.send')}
                     </button>
                     {status && (
                       <p role="status" className={`form-status ${status.ok ? 'ok' : 'err'}`}>{status.msg}</p>

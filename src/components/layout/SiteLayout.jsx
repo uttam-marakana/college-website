@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { useSettings } from '../common/SettingsContext';
+import { useSettings, useText } from '../common/SettingsContext';
 import useAuth from '../../hooks/useAuth';
 import { signOutUser } from '../../firebase/auth';
 import { routeSeo, applySeoOverride } from '../../config/seo';
@@ -12,6 +12,7 @@ export default function SiteLayout() {
   const { pathname } = useLocation();
   const courses = useCourses();
   const settings = useSettings();
+  const t = useText();
   const { user } = useAuth();
   const { navItems, footerInformation, footerCompliance } = settings;
   const seo = applySeoOverride(routeSeo(pathname), settings.seoPages, pathname);
@@ -27,7 +28,7 @@ export default function SiteLayout() {
       <SEO {...(seo ?? {})} />
       <a className="skip-link" href="#main">Skip to content</a>
 
-      <div className="topbar">
+      <aside className="topbar" aria-label="Contact and social links">
         <div className="container topbar-inner">
           <div className="topbar-contact">
             <a href={`tel:${settings.phone.replace(/[^0-9+]/g, '')}`}>{settings.phone}</a>
@@ -36,6 +37,7 @@ export default function SiteLayout() {
           <div className="topbar-social">
             {user ? (
               <span className="topbar-account">
+                <Link to="/profile">My profile</Link>
                 <span>Signed in as {user.email}</span>
                 <button className="link-btn topbar-signout" onClick={() => signOutUser()}>Sign out</button>
               </span>
@@ -47,7 +49,7 @@ export default function SiteLayout() {
             ))}
           </div>
         </div>
-      </div>
+      </aside>
 
       <header className="container header-wrap">
         <div className="glass site-header">
@@ -91,7 +93,7 @@ export default function SiteLayout() {
               </div>
             </div>
             <div>
-              <strong className="footer-title">Courses</strong>
+              <strong className="footer-title">{t('footer.courses')}</strong>
               <ul>
                 {courses.map((p) => (
                   <li key={p.id}><Link to={`/programs/${p.id}`}>{p.title}</Link></li>
@@ -99,19 +101,19 @@ export default function SiteLayout() {
               </ul>
             </div>
             <div>
-              <strong className="footer-title">Information</strong>
+              <strong className="footer-title">{t('footer.information')}</strong>
               <ul>
                 {footerInformation.map((l) => <li key={l.to}><Link to={l.to}>{l.label}</Link></li>)}
               </ul>
             </div>
             <div>
-              <strong className="footer-title">Compliance</strong>
+              <strong className="footer-title">{t('footer.compliance')}</strong>
               <ul>
                 {footerCompliance.map((l) => <li key={l.to}><Link to={l.to}>{l.label}</Link></li>)}
               </ul>
             </div>
             <div>
-              <strong className="footer-title">Contact</strong>
+              <strong className="footer-title">{t('footer.contact')}</strong>
               <ul>
                 <li>{settings.address}</li>
                 <li><a href={`tel:${settings.phone.replace(/[^0-9+]/g, '')}`}>{settings.phone}</a></li>

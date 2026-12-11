@@ -4,7 +4,9 @@ import { Formik, Form, Field, ErrorMessage, useFormikContext } from 'formik';
 import { collections, buildSchema, IMAGE_TYPES, PDF_TYPES, MAX_UPLOAD_BYTES } from '../../admin/schemas';
 import { mergeDefaults } from '../../config/mergeDefaults';
 import { blankForm, blankItem, toFormValues, toPayload } from '../../admin/transform';
-import { getAdmin, listAdmin, saveItem, uploadFile } from '../../services/admin';
+import { getAdmin, listAdmin, saveItem } from '../../services/admin';
+import { uploadFile } from '../../services/files';
+import { affectsPublicSite, scheduleRebuild } from '../../services/rebuild';
 import { departments as builtInDepartments, programs as builtInPrograms } from '../../data/academics';
 
 export default function AdminEdit() {
@@ -84,6 +86,7 @@ export default function AdminEdit() {
               ...(hideStatus ? {} : { status: values.status }),
               ...extra,
             }, { keyed: isKeyed });
+            if (affectsPublicSite(name)) scheduleRebuild();
             navigate(`/admin/${name}`);
           } catch (err) {
             setError(saveErrorMessage(err));
@@ -205,6 +208,7 @@ function UploadField({ field: f }) {
     }
     setBusy(true);
     try {
+      // Student-only files go to the private file store; public images and documents go to the public file store.
       const url = await uploadFile(f.folder ?? 'public/uploads', file);
       setFieldValue(f.name, url);
     } catch {

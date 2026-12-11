@@ -1,12 +1,12 @@
 import {
   addDoc, collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, updateDoc,
 } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { db, storage } from '../firebase/config';
+import { db } from '../firebase/config';
+export { uploadFile } from './files';
 import { slugify } from '../utils/slugify';
 import { chunk } from '../utils/chunk';
 
-// All functions below require an authenticated admin. Firestore and Storage rules enforce this.
+// All functions below require an authenticated admin. Firestore rules and the file server functions enforce this.
 
 // Collections whose documents are addressed by a readable id (used in web addresses).
 const SLUG_COLLECTIONS = ['programs', 'departments'];
@@ -69,14 +69,6 @@ export async function updateEnquiryStatus(id, status) {
   await updateDoc(doc(db, 'enquiries', id), { status, updatedAt: serverTimestamp() });
 }
 
-// Uploads a file. Public files return a download URL. Private files (under private/) return their
-// storage path, so the link is only created for students when they open the file.
-export async function uploadFile(folder, file) {
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-  const fileRef = ref(storage, `${folder}/${Date.now()}-${safeName}`);
-  await uploadBytes(fileRef, file, { contentType: file.type });
-  return folder.startsWith('private/') ? fileRef.fullPath : getDownloadURL(fileRef);
-}
 
 // Bulk actions. Each batch holds at most 450 writes, below Firestore's limit of 500.
 const BATCH_LIMIT = 450;

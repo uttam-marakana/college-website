@@ -13,6 +13,7 @@ service cloud.firestore {
     function isApprovedStudent() {
       return request.auth != null
         && exists(/databases/$(database)/documents/students/$(request.auth.uid))
+        && request.auth.token.email_verified == true
         && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.access == 'approved';
     }
     function isStudent() {
@@ -57,6 +58,12 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (request.auth != null && request.auth.uid == uid && request.resource.data.access == resource.data.access);
       allow delete: if isAdmin();
+    }
+
+    // Site text: public read, admins write.
+    match /siteText/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     // Admissions, contacts and section text: public read, admins write.

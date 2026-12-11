@@ -1,8 +1,7 @@
 import {
   collection, doc, getDoc, getDocs, query, where, orderBy, limit,
 } from 'firebase/firestore';
-import { getDownloadURL, ref } from 'firebase/storage';
-import { db, storage } from '../firebase/config';
+import { db } from '../firebase/config';
 
 // Published items for a collection, newest first. Resolves to [] when Firebase is not configured.
 // Every published document must carry a `publishedAt` timestamp, or Firestore excludes it from ordered queries.
@@ -31,7 +30,7 @@ export async function fetchById(collectionName, id) {
 }
 
 // Study material for one semester. Only signed-in students and admins can read it (enforced by the rules).
-// Private files are stored by path; a download link is created only for an authorised user.
+// Student-only files are listed by path; a link is made on the server only when the student opens the file.
 export async function fetchResources(courseId, semesterId) {
   if (!db) return [];
   const q = query(
@@ -41,18 +40,7 @@ export async function fetchResources(courseId, semesterId) {
     where('semesterId', '==', semesterId),
   );
   const snap = await getDocs(q);
-  const items = await Promise.all(snap.docs.map(async (d) => {
-    const data = d.data();
-    let fileUrl = null;
-    if (data.filePath && storage) {
-      try {
-        fileUrl = await getDownloadURL(ref(storage, data.filePath));
-      } catch {
-        fileUrl = null;
-      }
-    }
-    return { id: d.id, ...data, fileUrl };
-  }));
+  const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
   return items.sort((a, b) => String(a.title).localeCompare(String(b.title)));
 }
 

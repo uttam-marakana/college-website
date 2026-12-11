@@ -88,7 +88,7 @@ export default function ItemDetail({ collection, backTo, backLabel, fallback = N
 
             {departmentCourses && (
               <>
-                <h3>Courses in this department</h3>
+                <h2 className="card-title">Courses in this department</h2>
                 {departmentCourses.length ? (
                   <ul className="course-links">
                     {departmentCourses.map((p) => (

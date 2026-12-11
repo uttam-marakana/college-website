@@ -106,6 +106,8 @@ export const footerInformation = [
 ];
 
 export const footerCompliance = [
+  { to: '/privacy', label: 'Privacy policy' },
+  { to: '/terms', label: 'Terms of use' },
   { to: '/disclosure', label: 'Mandatory disclosure' },
   { to: '/accreditation', label: 'Accreditation' },
   { to: '/policies', label: 'Policies' },

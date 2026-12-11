@@ -5,23 +5,23 @@ import HeroCarousel from '../components/home/HeroCarousel';
 import ContentCard from '../components/content/ContentCard';
 import { GlassCard, SectionHeading, EmptyState } from '../components/common/UI';
 import useDepartments from '../hooks/useDepartments';
-import { useSettings } from '../components/common/SettingsContext';
+import { useSettings, useText } from '../components/common/SettingsContext';
 import useCourses from '../hooks/useCourses';
 import useSlides from '../hooks/useSlides';
 import { fetchPublished } from '../services/content';
 
-const statsFor = (courseCount, departmentCount, affiliation) => [
-  { label: 'Affiliation', value: affiliation },
-  { label: 'Departments', value: String(departmentCount) },
-  { label: 'Courses', value: String(courseCount) },
-  { label: 'Campus', value: 'Free Wi-Fi' },
+const statsFor = (t, courseCount, departmentCount, affiliation) => [
+  { label: t('home.stat.affiliation'), value: affiliation },
+  { label: t('home.stat.departments'), value: String(departmentCount) },
+  { label: t('home.stat.courses'), value: String(courseCount) },
+  { label: t('home.stat.campus'), value: t('home.stat.campusValue') },
 ];
 
-const helpCardsFor = (address) => [
-  { title: 'Explore courses', text: 'Browse programs in IT and Science, with syllabus details where published.', to: '/programs' },
-  { title: 'Admissions', text: 'Learn how to apply and send us your questions.', to: '/admissions' },
-  { title: 'Student Corner', text: 'Support services, clubs and how to raise a concern.', to: '/students' },
-  { title: 'Visit us', text: address, to: '/contact' },
+const helpCardsFor = (t, address) => [
+  { title: t('home.help.courses.title'), text: t('home.help.courses.text'), to: '/programs' },
+  { title: t('home.help.admissions.title'), text: t('home.help.admissions.text'), to: '/admissions' },
+  { title: t('home.help.student.title'), text: t('home.help.student.text'), to: '/students' },
+  { title: t('home.help.visit.title'), text: address, to: '/contact' },
 ];
 
 function useCollection(name) {
@@ -51,8 +51,9 @@ export default function Home() {
   const courses = useCourses();
   const departmentList = useDepartments();
   const settings = useSettings();
+  const t = useText();
   const slides = useSlides();
-  const stats = statsFor(courses.length, departmentList.length, settings.affiliation);
+  const stats = statsFor(t, courses.length, departmentList.length, settings.affiliation);
   return (
     <>
       <HeroCarousel slides={slides} />
@@ -73,13 +74,13 @@ export default function Home() {
       <section className="container section">
         <div className="split">
           <Reveal>
-            <SectionHeading eyebrow="Who we are" title="A campus built for learning" />
+            <SectionHeading eyebrow={t('home.who.eyebrow')} title={t('home.who.title')} />
             <p>{settings.overview}</p>
-            <Link className="card-link" to="/about">Read more about the college →</Link>
+            <Link className="card-link" to="/about">{t('home.who.more')}</Link>
           </Reveal>
           <Reveal delay={0.1}>
             <GlassCard>
-              <h3>Campus facilities</h3>
+              <h3>{t('home.who.facilities')}</h3>
               <ul className="check-list">
                 {settings.facilities.map((f) => <li key={f}>{f}</li>)}
               </ul>
@@ -89,14 +90,14 @@ export default function Home() {
       </section>
 
       <section className="container section">
-        <Reveal><SectionHeading eyebrow="How we can help" title="Find what you need" /></Reveal>
+        <Reveal><SectionHeading eyebrow={t('home.help.eyebrow')} title={t('home.help.title')} /></Reveal>
         <div className="grid">
-          {helpCardsFor(settings.address).map((c, i) => (
+          {helpCardsFor(t, settings.address).map((c, i) => (
             <Reveal key={c.title} delay={i * 0.08}>
               <GlassCard as={Link} to={c.to} className="link-card">
                 <h3>{c.title}</h3>
                 <p>{c.text}</p>
-                <span className="card-link">Learn more →</span>
+                <span className="card-link">{t('home.help.learn')}</span>
               </GlassCard>
             </Reveal>
           ))}
@@ -106,7 +107,7 @@ export default function Home() {
       <section className="container section">
         <Reveal>
           <figure className="quote-band">
-            <blockquote>“A child is said to be the future of the nation.”</blockquote>
+            <blockquote>{t('home.quote')}</blockquote>
             <figcaption>
               {settings.chairman}, {settings.chairmanRole}
             </figcaption>
@@ -115,7 +116,7 @@ export default function Home() {
       </section>
 
       <section className="container section">
-        <Reveal><SectionHeading eyebrow="Academics" title="Departments and courses" text="Our two departments offer programs across IT and Science." /></Reveal>
+        <Reveal><SectionHeading eyebrow={t('home.academics.eyebrow')} title={t('home.academics.title')} text={t('home.academics.text')} /></Reveal>
         <div className="grid">
           {departmentList.map((d, i) => (
             <Reveal key={d.id} delay={i * 0.08}>
@@ -134,31 +135,31 @@ export default function Home() {
       </section>
 
       <section className="container section">
-        <Reveal><SectionHeading eyebrow="Updates" title="Notices" /></Reveal>
-        <Reveal><ContentStrip name="notices" base="/notices" emptyTitle="No notices yet" emptyText="Official notices will appear here once published." /></Reveal>
+        <Reveal><SectionHeading eyebrow={t('home.notices.eyebrow')} title={t('home.notices.title')} /></Reveal>
+        <Reveal><ContentStrip name="notices" base="/notices" emptyTitle={t('home.empty.notices.title')} emptyText={t('home.empty.notices.text')} /></Reveal>
       </section>
 
       <section className="container section">
-        <Reveal><SectionHeading eyebrow="Updates" title="News" /></Reveal>
-        <Reveal><ContentStrip name="news" base="/news" emptyTitle="No news yet" emptyText="College news will appear here once published." /></Reveal>
+        <Reveal><SectionHeading eyebrow={t('home.notices.eyebrow')} title={t('home.news.title')} /></Reveal>
+        <Reveal><ContentStrip name="news" base="/news" emptyTitle={t('home.empty.news.title')} emptyText={t('home.empty.news.text')} /></Reveal>
       </section>
 
       <section className="container section">
-        <Reveal><SectionHeading eyebrow="Campus life" title="Events" /></Reveal>
-        <Reveal><ContentStrip name="events" base="/events" emptyTitle="No upcoming events" emptyText="Check back soon for campus events and activities." /></Reveal>
+        <Reveal><SectionHeading eyebrow={t('home.events.eyebrow')} title={t('home.events.title')} /></Reveal>
+        <Reveal><ContentStrip name="events" base="/events" emptyTitle={t('home.empty.events.title')} emptyText={t('home.empty.events.text')} /></Reveal>
       </section>
 
       <section className="container section">
         <Reveal>
           <div className="glass cta-banner">
             <div>
-              <span className="eyebrow">Admissions</span>
-              <h2>Begin your journey at Sarvodaya College</h2>
-              <p>Contact the college office for admission information and guidance on choosing a course.</p>
+              <span className="eyebrow">{t('home.cta.eyebrow')}</span>
+              <h2>{t('home.cta.title')}</h2>
+              <p>{t('home.cta.text')}</p>
             </div>
             <div className="hero-actions">
-              <Link className="btn btn-primary" to="/admissions">Apply now</Link>
-              <Link className="btn btn-ghost" to="/contact">Contact us</Link>
+              <Link className="btn btn-primary" to="/admissions">{t('home.cta.apply')}</Link>
+              <Link className="btn btn-ghost" to="/contact">{t('home.cta.contact')}</Link>
             </div>
           </div>
         </Reveal>

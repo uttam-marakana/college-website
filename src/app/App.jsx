@@ -3,6 +3,8 @@ import { Routes, Route } from 'react-router-dom';
 import SiteLayout from '../components/layout/SiteLayout';
 import RequireAdmin from '../components/auth/RequireAdmin';
 import UpdateBanner from '../components/common/UpdateBanner';
+import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import SessionGuard from '../components/common/SessionGuard';
 import Home from '../pages/Home';
 import { departments, programs } from '../data/academics';
@@ -11,6 +13,10 @@ import CourseDetail from '../pages/CourseDetail';
 import SemesterPage from '../pages/SemesterPage';
 import Login from '../pages/Login';
 import Register from '../pages/Register';
+import StudentProfile from '../pages/StudentProfile';
+import ForgotPassword from '../pages/ForgotPassword';
+import LegalPage from '../pages/LegalPage';
+import { PRIVACY_POLICY, TERMS_OF_USE } from '../legal/policies';
 const AdminStudents = lazy(() => import('../pages/admin/AdminStudents'));
 import '../styles/pages.css';
 import '../styles/admin.css';
@@ -46,6 +52,8 @@ export default function App() {
   return (
     <Suspense fallback={<p className="container section">Loading…</p>}>
       <UpdateBanner />
+      <Analytics />
+      <SpeedInsights />
       <SessionGuard />
       <Routes>
         <Route path="admin/login" element={<AdminLogin />} />
@@ -66,6 +74,10 @@ export default function App() {
 
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
+          <Route path="profile" element={<StudentProfile />} />
+          <Route path="forgot-password" element={<ForgotPassword />} />
+          <Route path="privacy" element={<LegalPage document={PRIVACY_POLICY} path="/privacy" />} />
+          <Route path="terms" element={<LegalPage document={TERMS_OF_USE} path="/terms" />} />
 
           <Route path="programs" element={<CourseList />} />
           <Route path="programs/:id" element={<CourseDetail />} />

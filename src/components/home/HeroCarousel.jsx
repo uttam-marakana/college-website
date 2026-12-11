@@ -34,7 +34,7 @@ export default function HeroCarousel({ slides }) {
             aria-hidden={!active}
             inert={!active}
           >
-            <img src={s.image} alt={s.alt} loading={i === 0 ? 'eager' : 'lazy'} />
+            <img src={s.image} alt={s.alt} loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'low'} />
             <div className="slide-overlay" />
             <div className="slide-content">
               <span className="eyebrow eyebrow-light">{s.eyebrow}</span>

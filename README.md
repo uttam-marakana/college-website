@@ -74,7 +74,7 @@ Every content item has a **Draft** or **Published** status. Only published items
 ## Tech stack
 
 - **Frontend:** React 19, React Router 6, Vite 6, Formik and Yup for forms, Framer Motion for animation, plain CSS with design tokens
-- **Backend services:** Firebase Authentication, Cloud Firestore, Cloud Storage
+- **Backend services:** Firebase Authentication, Cloud Firestore, Supabase Storage (files)
 - **Hosting:** Vercel (preview and production). Firebase is used only for its backend services and for deploying rules and indexes.
 - **Testing:** Vitest (unit tests), Playwright for Python (browser checks in `scripts/e2e`)
 - **Scripts:** Node.js with `firebase-admin`
@@ -104,14 +104,14 @@ Do this once for each environment (staging and production).
 1. **Create a project** in the [Firebase Console](https://console.firebase.google.com).
 2. **Enable sign-in:** Authentication → Sign-in method → **Email/Password**.
 3. **Create the database:** Firestore Database → Create database.
-4. **Enable storage:** Storage → Get started.
+4. **File storage:** set up Supabase (see **File storage** below). Firebase Storage is not used.
 5. **Register a web app:** Project settings → Your apps → Web. Copy the six `firebaseConfig` values into `.env.local`.
 6. **Deploy the rules and indexes:**
    ```bash
    npm install -g firebase-tools
    firebase login
    firebase use <your-project-id>
-   firebase deploy --only firestore:rules,firestore:indexes,storage
+   firebase deploy --only firestore:rules,firestore:indexes
    ```
    Indexes can take a few minutes to build. Until they're ready, a list may fail with a link to create the missing index.
 7. **Download a service account key** (Project settings → Service accounts → Generate new private key). Store it outside the project folder. It's needed for the scripts below and gives full access to the project, so never commit it.
@@ -127,7 +127,6 @@ Set these in `.env.local` for local development and in the Vercel dashboard for 
 | `VITE_FIREBASE_API_KEY` | Yes | Firebase web config |
 | `VITE_FIREBASE_AUTH_DOMAIN` | Yes | Firebase web config |
 | `VITE_FIREBASE_PROJECT_ID` | Yes | Firebase web config |
-| `VITE_FIREBASE_STORAGE_BUCKET` | Yes | Firebase web config |
 | `VITE_FIREBASE_MESSAGING_SENDER_ID` | Yes | Firebase web config |
 | `VITE_FIREBASE_APP_ID` | Yes | Firebase web config |
 | `VITE_SITE_URL` | Recommended | Public address used for canonical links and the sitemap, for example `https://www.sarvodayacollege.org` |
@@ -136,6 +135,58 @@ Set these in `.env.local` for local development and in the Vercel dashboard for 
 Firebase's web config values are public by design. Access is controlled by the security rules, not by keeping these values secret.
 
 ---
+
+## File storage (Supabase and server functions)
+
+All uploaded files live on **Supabase Storage**, which has a free tier. Firebase Storage is no longer used, so there is no Firebase storage cost.
+
+| Kind of file | Where it is stored | Who can open it |
+|---|---|---|
+| Photos, slides, news and event images, gallery, public documents | Supabase bucket `public-files` | Everyone (direct web address) |
+| Study material (old papers, study PDFs) | Supabase bucket `private-files` | Approved students and admins only |
+
+**How a file is uploaded.** An admin's browser asks `/api/upload-url` (a Vercel server function) for a short-lived upload link. The browser then sends the file straight to Supabase. Files never pass through the server function, which keeps large PDFs within Vercel's request limit.
+
+**How a student opens a study file.** The browser sends the student's sign-in token to `/api/file-url`. The server checks that the student is approved, that the file belongs to a published study item, and then creates a link that expires after five minutes. Visitors without access get no link.
+
+### Setting up Supabase (free)
+
+1. Create a project at [supabase.com](https://supabase.com) and note the **Project URL** and the **anon public** and **service_role** keys (Project Settings → API).
+2. In Storage, create two buckets:
+   - `public-files`: turn **Public bucket** on.
+   - `private-files`: leave it off (private).
+3. Free-tier storage is 1 GB. Each file may be up to 10 MB, the limit enforced by the site.
+
+### Environment variables
+
+| Variable | Where | Purpose |
+|---|---|---|
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Browser (`.env.local` and Vercel) | Upload from the admin |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Server only (Vercel) | Create upload and file links |
+| `FIREBASE_SERVICE_ACCOUNT` | Server only (Vercel) | The service account JSON, as one line, to check sign-in tokens |
+| `SUPABASE_PUBLIC_BUCKET`, `SUPABASE_PRIVATE_BUCKET` | Server only, optional | Bucket names if they differ from the defaults |
+
+Never put the service role key or the service account in a `VITE_` variable. Those values are visible to every visitor.
+
+### Running uploads locally
+
+Server functions don't run under `npm run dev`. Use the Vercel CLI, which runs both the site and the functions:
+
+```bash
+npm install -g vercel
+vercel login
+vercel dev          # http://localhost:3000, with uploads and student file links working
+```
+
+Use a separate Supabase project for development if you don't want test files in the live storage.
+
+### Existing Firebase Storage files
+
+Files uploaded before this change stay in Firebase Storage and aren't moved automatically. Upload them again through the admin (the same records can be edited to point at the new file), or move them with a copy script if there are many.
+
+### Deleting files
+
+Deleting a record in the admin removes the record, not the file in Supabase. To remove a file for good, delete it in Supabase (Storage → the bucket).
 
 ## Creating users and roles
 
@@ -302,7 +353,7 @@ scripts/
   set-admin.mjs          Shortcut for admin role
   seed-courses.mjs       Copies built-in courses and departments into Firestore
   e2e/                   Browser checks (Python, Playwright)
-firestore.rules, storage.rules, firestore.indexes.json
+firestore.rules, firestore.indexes.json, api/ (server functions), server/ (shared checks)
 vercel.json
 ```
 
@@ -370,10 +421,10 @@ python scripts/e2e/courses.py        # 22 checks: course grouping, semesters, st
 4. Add the Vercel domains to Firebase: Authentication → Settings → **Authorized domains**. Add the preview domain and the production domain, or sign-in will fail there.
 5. Deploy. Check the build log for `[prerender] 41 pages`.
 
-Vercel does not deploy Firestore or Storage rules. After any change to `firestore.rules`, `storage.rules`, or `firestore.indexes.json`, run:
+Vercel does not deploy Firestore rules. After any change to `firestore.rules` or `firestore.indexes.json`, run:
 
 ```bash
-firebase deploy --only firestore:rules,firestore:indexes,storage
+firebase deploy --only firestore:rules,firestore:indexes
 ```
 
 ### First-time data setup
@@ -413,7 +464,7 @@ Scripts that use Firebase Admin need `GOOGLE_APPLICATION_CREDENTIALS` (path to t
 - **Students** can create their own profile (always pending) and update their details. Only admins can change access.
 - **Admins** can read everything and write all content.
 - **Roles** are Firebase custom claims for admins. Students are approved through their profile. The admin panel's route guard is for usability only. The Firestore and Storage rules enforce access.
-- **Uploads:** public files go to `public/`, and study material goes to `private/`, which only students and admins can read. Upload types and sizes are checked in the admin and by the storage rules (JPG, PNG, WebP, and PDF, up to 10 MB).
+- **Uploads:** public files go to the public Supabase bucket. Study material goes to the private bucket, which only approved students and admins can open through a five-minute link.
 - **Headers:** `firebase.json` and `vercel.json` set `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy`.
 
 ---
@@ -453,3 +504,158 @@ For changes to the content of the site, use the admin panel. For changes to layo
 - The limits are set in `src/config/session.js`.
 
 **Who is signed in.** The admin sidebar shows the signed-in email. The public site shows it in the top bar, with a **Sign out** link.
+
+## Going live on Vercel with Supabase (no Firebase Storage)
+
+Firebase Storage is not used anywhere in this project. Files live in Supabase, and the server functions in `api/` check access. Work through these steps once for the live project.
+
+**1. Create the Supabase buckets**
+- Supabase dashboard → Storage → New bucket: `public-files`, with **Public bucket** on.
+- New bucket: `private-files`, with **Public bucket** off.
+
+**2. Get the Supabase keys**
+- Project Settings → API: copy the **Project URL**, the **anon public** key, and the **service_role** key.
+
+**3. Set the variables in Vercel** (Project → Settings → Environment Variables). Set them for **Production** and **Preview**.
+
+| Name | Value | Used by |
+|---|---|---|
+| `VITE_SUPABASE_URL` | Project URL | Browser (admin uploads) |
+| `VITE_SUPABASE_ANON_KEY` | anon public key | Browser (admin uploads) |
+| `SUPABASE_URL` | Project URL | Server functions |
+| `SUPABASE_SERVICE_ROLE_KEY` | service_role key | Server functions only |
+| `FIREBASE_SERVICE_ACCOUNT` | the service account JSON, on one line | Server functions (sign-in checks) |
+| `VITE_FIREBASE_API_KEY`, `..._AUTH_DOMAIN`, `..._PROJECT_ID`, `..._MESSAGING_SENDER_ID`, `..._APP_ID` | from the Firebase web app | Browser |
+| `VITE_SITE_URL` | `https://www.sarvodayacollege.org` (Production) | Canonical links |
+| `VITE_NOINDEX` | `true` (Preview only) | Keeps previews out of search |
+| `VERCEL_DEPLOY_HOOK_URL` | Server only, optional | Starts a new site build after content changes (see **Automatic rebuilds**) |
+
+Do not set `VITE_FIREBASE_STORAGE_BUCKET`, and remove it if it exists. The service role key and the service account must never use a `VITE_` name, because those values are visible to every visitor.
+
+**4. Redeploy.** Environment changes apply only to new deployments. Use Deployments → Redeploy, or push a commit. Check the build log for `[prerender] 42 pages`.
+
+**5. Check the live configuration.** Sign in to the admin panel, then open `https://<your-domain>/api/health` in the same browser. You should see every setting as `true`, both buckets `exists: true`, and `ok: true`. A `403` means you're not signed in as an admin.
+
+**6. Test the file flows on the live site:**
+- Upload a JPG as a news image. It should appear on the news item, and open directly.
+- Upload a PDF to a study item for a semester. A signed-in approved student should open it from that semester page. A visitor who isn't signed in should see the sign-in prompt and no file.
+
+**7. Clean up Firebase Storage (optional).** In the Firebase Console, don't create a Storage bucket. If one already exists and holds no files, you can delete it. Nothing in the project uses it.
+
+**Things that can still go wrong**
+- **Uploads fail with "Please sign in again."** The admin's session has expired. Sign in again.
+- **Student file says "not available."** The item isn't published, or its course id or semester id doesn't match the file. Check the id on the item.
+- **Uploads blocked by the browser (CORS).** Supabase allows uploads from the browser by default. If the console shows a CORS error, check the bucket's settings in Supabase.
+- **Firebase sign-in fails on the live domain.** Add the Vercel domain under Firebase Authentication → Settings → Authorized domains.
+
+## Student profile
+
+Signed-in students can open **My profile** (top bar) to update their name, phone, enrolment number, course, and joining year. Their email and access are shown but can't be changed by the student. The security rules enforce this.
+
+## Removing files with records
+
+Deleting a record also removes the files it uses (its image, its PDF, or its study file), when the file is in the site's upload folders. A file that can't be removed is reported after the delete. The record is still deleted. Such files can be removed in the Supabase dashboard.
+
+## Automatic rebuilds
+
+When an admin saves or publishes public content, the site rebuilds about 30 seconds later, so search engines see the change. Several changes in that window cause one rebuild.
+
+To set it up, create a deploy hook in Vercel (Project → Settings → Git → Deploy Hooks), name it, and copy its URL into `VERCEL_DEPLOY_HOOK_URL` (server only). Without this variable, nothing is rebuilt and the admin continues to work normally.
+
+## Accessibility check
+
+`python scripts/e2e/accessibility.py` runs an automated accessibility scan (axe-core) on every public page at desktop and phone widths. It currently reports no issues. Automated scans catch only part of the problems, so also check keyboard use and a screen reader before launch.
+
+
+## Operations: backups, monitoring, and account recovery
+
+**Backups** (`npm run backup`)
+- Saves every Firestore collection to JSON, and every file in both Supabase buckets, into `backups/<timestamp>/`.
+- Needs `GOOGLE_APPLICATION_CREDENTIALS` (or `FIREBASE_SERVICE_ACCOUNT`), `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY`. Options: `--firestore-only`, `--files-only`.
+- Store the backup folder somewhere secure (it contains student personal data). The folder is excluded from Git.
+- Schedule it monthly, for example with a calendar reminder. Test a restore once a year by reading a backup file back.
+
+**Monitoring**
+- Vercel Analytics and Speed Insights are included. Enable both in the Vercel project dashboard.
+- Uptime: create a free monitor (for example UptimeRobot) that checks `https://<your-domain>/api/status` every five minutes. That endpoint returns only whether the site is up.
+- Errors: Vercel's function logs show server errors. Check them after each release.
+
+**Password reset.** On the sign-in page, **Forgot your password?** sends a reset link to the registered email. Firebase sends the email. Customise its wording in Firebase Console → Authentication → Templates.
+
+**Email verification.** Every new student receives a verification link. Until the email is verified, the student can't open study material, even if approved. The sign-in page offers to send the link again. The database rules and server checks enforce this.
+
+## Automatic rebuild on publish: setup steps
+
+1. In Vercel, open the project → **Settings → Git → Deploy Hooks**.
+2. Name the hook (for example `content-publish`), choose the **production** branch, and create it.
+3. Copy the hook URL. It contains a secret, so treat it like a password.
+4. In **Settings → Environment Variables**, add `VERCEL_DEPLOY_HOOK_URL` with the URL, for **Production** only. Redeploy once.
+5. Test: in the admin, publish a notice. About 30 seconds later, a new deployment appears under **Deployments** with the trigger "Deploy Hook".
+
+Nothing is rebuilt if the variable is missing, so the admin still works.
+
+## Draft legal documents
+
+`/privacy` (Privacy policy) and `/terms` (Terms of use) are drafts in `src/legal/policies.js`. They are written around India's Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000. Each page shows a notice that it is a draft.
+
+Before publishing, a qualified lawyer must review them. The college must also complete every [bracketed] item, appoint a Data Protection Officer and a Grievance Officer, and decide retention periods. Remove the draft notice from `src/legal/policies.js` only after approval.
+
+## Site text (admin)
+
+**Admin → Site text** holds the headings, labels, and short messages that used to be fixed in the code. Each field shows the built-in wording, and an empty field keeps it.
+
+Covered so far: the homepage (statistics, "Who we are", quick-help cards, departments, notices, news, events, admissions banner, quote), the footer column titles, the About page headings, the Management page text and the chairman's message, the Contact page (heading, labels, and form messages), and the 404 page.
+
+Definitions and built-in wording are in `src/config/uiText.js`. To add a new piece of text, add an entry there and use `useText()` in the page; the admin field appears automatically.
+
+**Not yet covered:** course and semester headings, the empty-state messages on listing pages, the sign-in, registration, and profile pages, and the document and contact section headings on service pages.
+
+## Going live on Vercel with Supabase storage
+
+Firebase Storage is not used. Files live in Supabase, and the site's server functions run on Vercel. Do these steps once, in order.
+
+**1. Supabase (free).**
+- Create a project at supabase.com.
+- Storage → New bucket: `public-files`, with **Public bucket** on.
+- Storage → New bucket: `private-files`, with **Public bucket** off.
+- Project Settings → API: copy the **Project URL**, the **anon public** key, and the **service_role** key.
+
+**2. Vercel environment variables.** In the Vercel project (Settings → Environment Variables), add these for **Production** and **Preview**:
+
+| Name | Value |
+|---|---|
+| `VITE_SUPABASE_URL` | Supabase Project URL |
+| `VITE_SUPABASE_ANON_KEY` | Supabase anon public key |
+| `SUPABASE_URL` | Supabase Project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service_role key (keep secret) |
+| `FIREBASE_SERVICE_ACCOUNT` | The service account JSON, pasted as one line (keep secret) |
+
+The Firebase `VITE_FIREBASE_*` variables stay as they are. Remove `VITE_FIREBASE_STORAGE_BUCKET` if you added it earlier.
+
+Or, from the project folder with the Vercel CLI:
+
+```bash
+npx vercel link
+npx vercel env add SUPABASE_URL production
+npx vercel env add SUPABASE_SERVICE_ROLE_KEY production
+npx vercel env add FIREBASE_SERVICE_ACCOUNT production
+npx vercel env add VITE_SUPABASE_URL production
+npx vercel env add VITE_SUPABASE_ANON_KEY production
+```
+
+Repeat with `preview` in place of `production` for the preview environment.
+
+**3. Redeploy.** Environment variables apply only to new deployments:
+
+```bash
+npx vercel --prod
+```
+
+**4. Check the live configuration.** Sign in to the admin panel, then open `/api/health` in the browser while signed in. It is available only to admins, and it shows yes or no for each setting and whether both buckets exist with the right access. It never shows secret values. Every item should read `true`, and `ok` should be `true`. Fix any item that doesn't.
+
+**5. Test one upload and one study file.** In the admin, upload a public image and a study PDF. Open the study PDF as an approved student. Check that a visitor who is not signed in gets no file.
+
+**6. Firebase Console (no code).** Don't create a Firebase Storage bucket. If one already exists and holds nothing you need, delete it, so nothing is billed. Keep Authentication → Authorized domains updated with your Vercel domains.
+
+**Known limits.** Files uploaded before this change are still in Firebase Storage and must be uploaded again. Deleting a record doesn't delete its file in Supabase.
+

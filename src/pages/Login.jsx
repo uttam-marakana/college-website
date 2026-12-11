@@ -1,10 +1,11 @@
+import { useText } from '../components/common/SettingsContext';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import SEO from '../components/common/SEO';
 import useAuth from '../hooks/useAuth';
-import { signIn, signOutUser } from '../firebase/auth';
+import { resendVerification, signIn, signOutUser } from '../firebase/auth';
 import { firebaseReady } from '../firebase/config';
 
 const schema = Yup.object({
@@ -15,7 +16,9 @@ const schema = Yup.object({
 // Student sign-in. Visiting this page never redirects by itself: someone who is already signed in
 // sees a card with their options. After signing in here, they are taken to the page they came from.
 export default function Login() {
-  const { loading, user, isStudent, isPending, isAdmin } = useAuth();
+  const t = useText();
+  const { loading, user, isStudent, isPending, isAdmin, isUnverified } = useAuth();
+  const [resent, setResent] = useState(false);
   const location = useLocation();
   const [params] = useSearchParams();
   const timedOut = params.get('reason') === 'timeout';
@@ -40,7 +43,7 @@ export default function Login() {
   );
 
   if (loading) {
-    return frame(<><h1>Student sign in</h1><p>Checking your account…</p></>);
+    return frame(<><h1>{t('login.title')}</h1><p>{t('login.checking')}</p></>);
   }
 
   if (user && isStudent) {
@@ -59,11 +62,11 @@ export default function Login() {
 
   return frame(
     <>
-      <h1>Student sign in</h1>
-      <p>Sign in with your college account to view study material.</p>
+      <h1>{t('login.title')}</h1>
+      <p>{t('login.intro')}</p>
 
       {!firebaseReady ? (
-        <p className="form-status err">Sign-in is not configured yet. Please try again later.</p>
+        <p className="form-status err">{t('login.notConfigured')}</p>
       ) : (
         <Formik
           initialValues={{ email: '', password: '', remember: true }}
@@ -83,17 +86,23 @@ export default function Login() {
           {({ isSubmitting }) => (
             <Form className="form" noValidate>
               <div className="field">
-                <label htmlFor="email">Email</label>
+                <label htmlFor="email">{t('login.email')}</label>
                 <Field id="email" name="email" type="email" autoComplete="username" />
                 <ErrorMessage name="email" component="div" className="field-error" />
               </div>
               <div className="field">
-                <label htmlFor="password">Password</label>
+                <label htmlFor="password">{t('login.password')}</label>
                 <Field id="password" name="password" type="password" autoComplete="current-password" />
                 <ErrorMessage name="password" component="div" className="field-error" />
               </div>
-              {timedOut && <p className="signin-notice">You were signed out after a period of inactivity. Please sign in again.</p>}
+              {timedOut && <p className="signin-notice">{t('login.timeout')}</p>}
                 {error && <p role="alert" className="form-status err">{error}</p>}
+              {user && isUnverified && (
+                <p role="alert" className="signin-notice">
+                  Please verify your email address first. We sent a link to {user.email}.{' '}
+                  {resent ? 'Sent again.' : <button type="button" className="link-btn" onClick={() => resendVerification(user).then(() => setResent(true))}>Send the link again</button>}
+                </p>
+              )}
               {user && isPending && (
                 <p role="alert" className="form-status err">
                   Your account is waiting for approval. The college office will confirm your access.{' '}
@@ -114,7 +123,8 @@ export default function Login() {
         </Formik>
       )}
 
-      <p className="muted-note">New student? <Link className="card-link" to="/register">Create an account</Link></p>
+      <p className="muted-note"><Link className="card-link" to="/forgot-password">{t('login.forgot')}</Link></p>
+      <p className="muted-note">{t('login.newStudent')} <Link className="card-link" to="/register">{t('login.create')}</Link></p>
       <Link className="card-link" to="/programs">← Back to courses</Link>
     </>,
   );

@@ -43,10 +43,14 @@
   background: rgba(255, 255, 255, .12); color: #fff; cursor: pointer; font-size: .95rem;
 }
 .dot {
-  width: 10px; height: 10px; border-radius: 999px; border: 0; cursor: pointer;
-  background: rgba(255, 255, 255, .5); transition: width .3s, background .3s; padding: 0;
+  width: 24px; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
 }
-.dot.active { width: 28px; background: #fff; }
+.dot::before {
+  content: ''; display: block; width: 10px; height: 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, .5); transition: width .3s, background .3s;
+}
+.dot.active::before { width: 28px; background: #fff; }
 .slider-controls button:focus-visible { box-shadow: 0 0 0 3px rgba(255, 255, 255, .6); }
 
 /* Stats band overlapping the hero */
@@ -128,7 +132,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .slide { transition: none; }
-  .dot { transition: none; }
+  .dot::before { transition: none; }
 }
 
 @media (max-width: 520px) {
@@ -232,3 +236,10 @@
 .keep-signed-in { display: flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--ink); font-weight: 500; }
 .keep-signed-in input { width: 18px; height: 18px; accent-color: var(--accent); }
 .topbar-account { display: inline-flex; align-items: center; gap: 10px; }
+
+/* Card titles keep the look of level-three headings while keeping the outline in order */
+.card-title { font-size: 1.05rem; margin: 0 0 .5em; letter-spacing: -0.01em; line-height: 1.25; }
+
+/* Policy pages */
+.legal { display: grid; gap: 22px; }
+.legal-section p { margin-bottom: 0; }

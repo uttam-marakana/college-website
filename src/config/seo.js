@@ -24,6 +24,10 @@ const page = (title, description) => ({ title, description: `${description} ${si
 
 const routes = {
   '/login': { title: 'Student sign in', description: 'Sign in to access study material.', noindex: true },
+  '/privacy': { title: 'Privacy policy', description: 'How the college collects, uses and protects personal data.' },
+  '/terms': { title: 'Terms of use', description: 'Terms for using the college website and study material.' },
+  '/forgot-password': { title: 'Reset your password', description: 'Reset your student account password.', noindex: true },
+  '/profile': { title: 'My profile', description: 'Your student profile.', noindex: true },
   '/register': { title: 'Create a student account', description: 'Register to access study material.', noindex: true },
   '/': { title: site.name, description: site.description, path: '/', jsonLd: organizationLd },
   '/about': page('About', 'About the college, its affiliation and campus facilities.'),

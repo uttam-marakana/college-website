@@ -1,4 +1,4 @@
-import { createUserWithEmailAndPassword, deleteUser } from 'firebase/auth';
+import { createUserWithEmailAndPassword, deleteUser, sendEmailVerification } from 'firebase/auth';
 import { doc, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { chunk } from '../utils/chunk';
 import { auth, db } from '../firebase/config';
@@ -23,6 +23,7 @@ export async function registerStudent(values) {
     await deleteUser(cred.user).catch(() => {});
     throw err;
   }
+  await sendEmailVerification(cred.user).catch(() => {});
   return cred.user;
 }
 
@@ -56,4 +57,16 @@ export async function removeStudents(ids) {
     for (const id of group) batch.delete(doc(db, 'students', id));
     await batch.commit();
   }
+}
+
+// Student: update your own details. Access is not part of this update, so the rules keep it as it was.
+export async function updateOwnProfile(uid, values) {
+  await updateDoc(doc(db, 'students', uid), {
+    title: values.title.trim(),
+    phone: values.phone.trim(),
+    enrolmentNumber: values.enrolmentNumber.trim(),
+    courseId: values.courseId,
+    year: values.year.trim(),
+    updatedAt: serverTimestamp(),
+  });
 }

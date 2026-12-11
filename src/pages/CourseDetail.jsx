@@ -1,3 +1,4 @@
+import { useText } from '../components/common/SettingsContext';
 import { Link, useParams } from 'react-router-dom';
 import useCourses from '../hooks/useCourses';
 import { GlassCard, SectionHeading, EmptyState } from '../components/common/UI';
@@ -6,6 +7,7 @@ import Reveal from '../components/motion/Reveal';
 
 // One course: what students learn, the syllabus, and a card for each semester.
 export default function CourseDetail() {
+  const t = useText();
   const { id } = useParams();
   const course = useCourses().find((c) => c.id === id);
 
@@ -13,7 +15,7 @@ export default function CourseDetail() {
     return (
       <section className="container section">
         <SEO title="Not available" noindex />
-        <EmptyState title="Course not found" text="This course does not exist or is not yet published." />
+        <EmptyState title={t('course.notFound.title')} text={t('course.notFound.text')} />
         <p style={{ marginTop: 16 }}><Link className="card-link" to="/programs">← Back to courses</Link></p>
       </section>
     );
@@ -37,7 +39,7 @@ export default function CourseDetail() {
       <div className="split" style={{ alignItems: 'start' }}>
         <Reveal>
           <GlassCard>
-            <h2 style={{ fontSize: '1.2rem' }}>What you will learn</h2>
+            <h2 style={{ fontSize: '1.2rem' }}>{t('course.outcomes')}</h2>
             {course.learningOutcomes?.length ? (
               <ul className="check-list">
                 {course.learningOutcomes.map((o) => <li key={o}>{o}</li>)}
@@ -49,7 +51,7 @@ export default function CourseDetail() {
         </Reveal>
         <Reveal delay={0.1}>
           <GlassCard>
-            <h3>Syllabus</h3>
+            <h3>{t('course.syllabus')}</h3>
             {course.syllabus?.length ? (
               <ul className="syllabus-list">
                 {course.syllabus.map((s) => (
@@ -59,7 +61,7 @@ export default function CourseDetail() {
                 ))}
               </ul>
             ) : (
-              <p>The syllabus will be published by the college.</p>
+              <p>{t('course.syllabusMissing')}</p>
             )}
           </GlassCard>
         </Reveal>
@@ -67,13 +69,13 @@ export default function CourseDetail() {
 
       <Reveal>
         <SectionHeading
-          eyebrow="Semesters"
-          title="Semester by semester"
-          text="Choose a semester to see its subjects, the languages used, and the study material available to students."
+          eyebrow={t('course.semesters.eyebrow')}
+          title={t('course.semesters.title')}
+          text={t('course.semesters.text')}
         />
       </Reveal>
       {semesters.length === 0 ? (
-        <Reveal><EmptyState title="Semesters coming soon" text="Semester details will be published by the college." /></Reveal>
+        <Reveal><EmptyState title={t('course.semesters.none.title')} text={t('course.semesters.none.text')} /></Reveal>
       ) : (
         <div className="grid">
           {semesters.map((s, i) => (
@@ -84,7 +86,7 @@ export default function CourseDetail() {
                 <div className="chips">
                   {s.languages.map((l) => <span key={l} className="chip">{l}</span>)}
                 </div>
-                <span className="card-link">Open semester →</span>
+                <span className="card-link">{t('course.semesters.open')}</span>
               </GlassCard>
             </Reveal>
           ))}

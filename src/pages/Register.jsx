@@ -1,3 +1,4 @@
+import { useText } from '../components/common/SettingsContext';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
@@ -15,6 +16,7 @@ const initialValues = {
 
 // Student sign-up. Creates the login and a profile that waits for approval in the admin panel.
 export default function Register() {
+  const t = useText();
   const { loading, user, isStudent, isPending } = useAuth();
   const courses = useCourses();
   const [error, setError] = useState('');
@@ -27,7 +29,7 @@ export default function Register() {
         <SEO title="Create a student account" path="/register" noindex />
         <div className="glass auth-card">
           <span className="eyebrow">Sarvodaya College</span>
-          <h1>You already have an account</h1>
+          <h1>{t('register.already.title')}</h1>
           <p>Signed in as <strong>{user.email}</strong>.</p>
           <div className="hero-actions">
             <Link className="btn btn-primary" to="/programs">Go to courses</Link>
@@ -44,9 +46,9 @@ export default function Register() {
         <SEO title="Create a student account" path="/register" noindex />
         <div className="glass auth-card">
           <span className="eyebrow">Sarvodaya College</span>
-          <h1>Thank you for registering</h1>
-          <p>Your account is waiting for approval. The college office will confirm your access to study material, usually within a few working days.</p>
-          <p>You can sign in again once you have been approved.</p>
+          <h1>{t('register.thanks')}</h1>
+          <p>{t('register.waiting')}</p>
+          <p>{t('register.signinAgain')}</p>
           <button className="btn btn-ghost" onClick={signOutUser}>Sign out</button>
           <Link className="card-link" to="/">← Back to the college website</Link>
         </div>
@@ -59,11 +61,11 @@ export default function Register() {
       <SEO title="Create a student account" path="/register" noindex />
       <div className="glass auth-card register-card">
         <span className="eyebrow">Sarvodaya College</span>
-        <h1>Create a student account</h1>
-        <p>Register to access study material. Your account is checked by the college office before access is given.</p>
+        <h1>{t('register.title')}</h1>
+        <p>{t('register.intro')}</p>
 
         {!firebaseReady ? (
-          <p className="form-status err">Registration is not available right now. Please try again later.</p>
+          <p className="form-status err">{t('register.notAvailable')}</p>
         ) : (
           <Formik
             initialValues={initialValues}
@@ -81,21 +83,21 @@ export default function Register() {
           >
             {({ isSubmitting }) => (
               <Form className="form" noValidate>
-                <Input name="fullName" label="Full name" autoComplete="name" />
-                <Input name="email" label="Email" type="email" autoComplete="email" />
-                <Input name="phone" label="Phone" type="tel" autoComplete="tel" />
-                <Input name="enrolmentNumber" label="Enrolment number" />
+                <Input name="fullName" label={t('register.label.name')} autoComplete="name" />
+                <Input name="email" label={t('register.label.email')} type="email" autoComplete="email" />
+                <Input name="phone" label={t('register.label.phone')} type="tel" autoComplete="tel" />
+                <Input name="enrolmentNumber" label={t('register.label.enrolment')} />
                 <div className="field">
-                  <label htmlFor="courseId">Course</label>
+                  <label htmlFor="courseId">{t('register.label.course')}</label>
                   <Field as="select" id="courseId" name="courseId">
-                    <option value="">Choose your course…</option>
+                    <option value="">{t('register.chooseCourse')}</option>
                     {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
                   </Field>
                   <ErrorMessage name="courseId" component="div" className="field-error" />
                 </div>
-                <Input name="year" label="Year you joined (e.g. 2026)" inputMode="numeric" />
-                <Input name="password" label="Password (at least 8 characters)" type="password" autoComplete="new-password" />
-                <Input name="confirmPassword" label="Confirm password" type="password" autoComplete="new-password" />
+                <Input name="year" label={t('register.label.year')} inputMode="numeric" />
+                <Input name="password" label={t('register.label.password')} type="password" autoComplete="new-password" />
+                <Input name="confirmPassword" label={t('register.label.confirm')} type="password" autoComplete="new-password" />
                 {error && <p role="alert" className="form-status err">{error}</p>}
                 <button className="btn btn-primary" type="submit" disabled={isSubmitting}>
                   {isSubmitting ? 'Creating account…' : 'Create account'}
@@ -105,7 +107,7 @@ export default function Register() {
           </Formik>
         )}
 
-        <p className="muted-note">Already registered? <Link className="card-link" to="/login">Sign in</Link></p>
+        <p className="muted-note">{t('register.already')} <Link className="card-link" to="/login">{t('register.signin')}</Link></p>
       </div>
     </div>
   );

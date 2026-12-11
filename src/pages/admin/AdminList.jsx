@@ -3,6 +3,9 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { collections } from '../../admin/schemas';
 import { listAdmin, removeItem, removeMany, setStatusMany } from '../../services/admin';
 import { formatDate } from '../../components/content/ContentCard';
+import { storedFilesOf } from '../../services/fileRefs';
+import { deleteStoredFiles } from '../../services/files';
+import { affectsPublicSite, scheduleRebuild } from '../../services/rebuild';
 
 export default function AdminList() {
   const { collection: name } = useParams();
@@ -54,6 +57,7 @@ export default function AdminList() {
     setBusy(true);
     try {
       await setStatusMany(name, list, status);
+      if (affectsPublicSite(name)) scheduleRebuild();
       setMessage(`${list.length} ${list.length === 1 ? 'item' : 'items'} ${status === 'published' ? 'published' : 'moved to draft'}.`);
       setSelected(new Set());
       load();
@@ -72,9 +76,13 @@ export default function AdminList() {
     if (!window.confirm(question)) return;
     setBusy(true);
     try {
+      const records = (items ?? []).filter((i) => ids.includes(i.id));
       if (ids.length === 1) await removeItem(name, ids[0]);
       else await removeMany(name, ids);
-      setMessage(`${ids.length === 1 ? 'Item' : `${ids.length} items`} deleted.`);
+      // Remove the files that belonged to these records. A failure is reported but does not undo the delete.
+      const failedFiles = await deleteStoredFiles(records.flatMap(storedFilesOf));
+      if (affectsPublicSite(name)) scheduleRebuild();
+      setMessage(`${ids.length === 1 ? 'Item' : `${ids.length} items`} deleted.${failedFiles ? ` ${failedFiles} file(s) could not be removed from storage; remove them in Supabase.` : ''}`);
       setSelected(new Set());
       load();
     } catch {
