@@ -1,5 +1,10 @@
-import { callApi } from './api';
 import { supabase, storageReady } from './supabase';
+import { apiRequest } from './api';
+
+// Calls a server function for file work, with the user's token.
+function callApi(path, body) {
+  return apiRequest(path, { method: 'POST', body });
+}
 
 // Folders whose names start with "private/" hold student-only files. Everything else is public.
 export function visibilityFor(folder = '') {

@@ -6,8 +6,13 @@ service cloud.firestore {
     function role() {
       return request.auth != null ? request.auth.token.role : null;
     }
+    // Admins: full access, including students, enquiries, roles and the audit trail.
     function isAdmin() {
       return role() == 'admin';
+    }
+    // Editors and admins: manage site content and study material.
+    function canEdit() {
+      return role() == 'admin' || role() == 'editor';
     }
     // Students: a role claim, or a student profile whose access has been approved by an admin.
     function isApprovedStudent() {
@@ -17,7 +22,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.access == 'approved';
     }
     function isStudent() {
-      return role() == 'student' || role() == 'admin' || isApprovedStudent();
+      return role() == 'student' || canEdit() || isApprovedStudent();
     }
 
     function isValidEnquiry() {
@@ -26,8 +31,22 @@ service cloud.firestore {
         && data.status == 'new'
         && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
         && data.email is string && data.email.size() <= 254
+        && data.phone is string && data.phone.size() <= 20
         && data.message is string && data.message.size() >= 10 && data.message.size() <= 2000
         && data.createdAt == request.time;
+    }
+
+    // An audit entry is written by staff when they change content. Entries can't be edited or deleted.
+    function isValidAuditEntry() {
+      let data = request.resource.data;
+      return request.auth != null && canEdit()
+        && data.keys().hasOnly(['action', 'collection', 'docId', 'title', 'by', 'at'])
+        && data.action is string && data.action.size() <= 40
+        && data.collection is string && data.collection.size() <= 60
+        && data.docId is string && data.docId.size() <= 200
+        && data.title is string && data.title.size() <= 300
+        && data.by == request.auth.token.email
+        && data.at == request.time;
     }
 
     // Enquiries: anyone may create one with the expected shape; only admins read or manage them.
@@ -36,13 +55,19 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
-    // Semester study material: students and admins only. Public visitors cannot read it.
-    match /resources/{id} {
-      allow read: if isAdmin() || (isStudent() && resource.data.status == 'published');
-      allow write: if isAdmin();
+    // Audit trail: staff add entries; only admins read them; nobody edits or deletes them.
+    match /audit/{id} {
+      allow create: if isValidAuditEntry();
+      allow read: if isAdmin();
+      allow update, delete: if false;
     }
 
-    // Public site content: visitors read published items only; admins read drafts and write everything.
+    // Semester study material: students and staff only. Public visitors cannot read it.
+    match /resources/{id} {
+      allow read: if canEdit() || (isStudent() && resource.data.status == 'published');
+      allow write: if canEdit();
+    }
+
     // Student profiles: a student creates their own profile (always pending) and can edit their details,
     // but only an admin can change access. Admins can read and manage every profile.
     match /students/{uid} {
@@ -55,50 +80,53 @@ service cloud.firestore {
         && request.resource.data.title is string && request.resource.data.title.size() >= 2 && request.resource.data.title.size() <= 120
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
+      // A student may change only their own details. Access and email stay as they were.
       allow update: if isAdmin()
-        || (request.auth != null && request.auth.uid == uid && request.resource.data.access == resource.data.access);
+        || (request.auth != null
+            && request.auth.uid == uid
+            && request.resource.data.access == resource.data.access
+            && request.resource.data.email == resource.data.email
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['title', 'phone', 'enrolmentNumber', 'courseId', 'year', 'updatedAt']));
       allow delete: if isAdmin();
     }
 
-    // Site text: public read, admins write.
+    // Site text, admissions, contacts, page sections and page text: public read, staff write.
     match /siteText/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if canEdit();
     }
-
-    // Admissions, contacts and section text: public read, admins write.
     match /admissions/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if canEdit();
     }
     match /contacts/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if canEdit();
     }
     match /pageSections/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if canEdit();
     }
-
-    // Page text: public read, admins write.
     match /pageText/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if canEdit();
     }
 
-    // Site settings: public read, admins write. Empty fields fall back to built-in values in the app.
+    // Site settings: public read, staff write. Empty fields fall back to built-in values in the app.
     match /siteSettings/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if canEdit();
     }
 
+    // Public content: visitors read published items only; staff read drafts and write everything.
     match /{collectionName}/{id} {
       allow read: if collectionName in ['programs', 'departments', 'faculty', 'notices', 'news', 'events',
                                          'research', 'alumni', 'careers', 'gallery', 'documents', 'slides']
-                  && (resource.data.status == 'published' || isAdmin());
+                  && (resource.data.status == 'published' || canEdit());
       allow write: if collectionName in ['programs', 'departments', 'faculty', 'notices', 'news', 'events',
                                           'research', 'alumni', 'careers', 'gallery', 'documents', 'slides']
-                   && isAdmin();
+                   && canEdit();
     }
   }
 }

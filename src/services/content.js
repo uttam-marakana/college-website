@@ -31,6 +31,10 @@ export async function fetchById(collectionName, id) {
 
 // Study material for one semester. Only signed-in students and admins can read it (enforced by the rules).
 // Student-only files are listed by path; a link is made on the server only when the student opens the file.
+export async function fetchPopupNotices() {
+  return fetchPublished('notices', 100);
+}
+
 export async function fetchResources(courseId, semesterId) {
   if (!db) return [];
   const q = query(

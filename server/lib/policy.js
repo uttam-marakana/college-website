@@ -51,3 +51,14 @@ export function pathFromPublicUrl(url, bucket) {
 export function isManagedPath(path) {
   return typeof path === 'string' && (path.startsWith('uploads/') || path.startsWith('resources/')) && !path.includes('..');
 }
+
+// Roles an admin may grant. "none" removes the role.
+export const GRANTABLE_ROLES = ['admin', 'editor', 'none'];
+
+// Returns an error message, or null when the role change is allowed.
+export function validateRoleChange({ actorUid, targetUid, email, role }) {
+  if (!GRANTABLE_ROLES.includes(role)) return 'Choose Admin, Editor or remove the role.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email ?? '').trim())) return 'Enter a valid email address.';
+  if (actorUid === targetUid && role !== 'admin') return 'You cannot remove your own admin access.';
+  return null;
+}

@@ -26,3 +26,17 @@ describe('account access', () => {
     expect(accessFor({ emailVerified: true }).isStudent).toBe(false);
   });
 });
+
+describe('editor role', () => {
+  it('lets an editor edit content but not administer', () => {
+    const state = accessFor({ role: 'editor', emailVerified: true });
+    expect(state.canEdit).toBe(true);
+    expect(state.isAdmin).toBe(false);
+  });
+  it('lets an admin edit content', () => {
+    expect(accessFor({ role: 'admin', emailVerified: false }).canEdit).toBe(true);
+  });
+  it('gives a visitor no edit access', () => {
+    expect(accessFor({ role: undefined, profile: null, emailVerified: true }).canEdit).toBe(false);
+  });
+});

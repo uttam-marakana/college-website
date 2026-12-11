@@ -1,6 +1,7 @@
 import { PageHero, GlassCard, SectionHeading, ToBeVerified } from '../components/common/UI';
 import Reveal from '../components/motion/Reveal';
 import { useSettings, useText } from '../components/common/SettingsContext';
+import RichText from '../components/common/RichText';
 
 const sections = [
   { key: 'history', titleKey: 'about.history' },
@@ -19,7 +20,7 @@ export default function About() {
         <div className="split">
           <Reveal>
             <SectionHeading eyebrow={t('about.overview')} title={`${settings.name}, ${settings.city}`} />
-            <p>{settings.overview}</p>
+            <RichText value={settings.overview} />
             <p><strong>Affiliation:</strong> {settings.affiliation}</p>
             <p><strong>Address:</strong> {settings.address}</p>
           </Reveal>
@@ -40,7 +41,7 @@ export default function About() {
             <Reveal key={s.key} delay={i * 0.08}>
               <GlassCard>
                 <h3>{t(s.titleKey)}</h3>
-                <p>{settings[s.key] ?? <ToBeVerified />}</p>
+                {settings[s.key] ? <RichText value={settings[s.key]} /> : <p><ToBeVerified /></p>}
               </GlassCard>
             </Reveal>
           ))}

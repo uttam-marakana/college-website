@@ -1,6 +1,22 @@
-// How long a signed-in visitor can be inactive before they are signed out, in minutes.
-// Admins have a shorter limit because their sessions can change content.
-export const IDLE_MINUTES = { admin: 30, student: 60 };
+// Session length, counted from sign-in. When it ends, the visitor is signed out and sent to the sign-in page.
+// Admins and editors: 8 hours. Students: 12 hours.
+export const SESSION_HOURS = { admin: 8, student: 12 };
 
-// Seconds of warning shown before the automatic sign-out.
-export const WARNING_SECONDS = 60;
+// Minutes of warning shown before the session ends.
+export const WARNING_MINUTES = 5;
+
+export function sessionLimitMs(isAdmin) {
+  return (isAdmin ? SESSION_HOURS.admin : SESSION_HOURS.student) * 60 * 60 * 1000;
+}
+
+export function sessionExpiresAt(startedAt, isAdmin) {
+  return startedAt + sessionLimitMs(isAdmin);
+}
+
+// 'active', 'warning' (within the warning period) or 'expired'.
+export function sessionState(now, expiresAt) {
+  const left = expiresAt - now;
+  if (left <= 0) return 'expired';
+  if (left <= WARNING_MINUTES * 60 * 1000) return 'warning';
+  return 'active';
+}

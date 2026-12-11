@@ -498,10 +498,9 @@ For changes to the content of the site, use the admin panel. For changes to layo
 **Caching.** `vercel.json` and `firebase.json` tell browsers to revalidate pages and never cache `version.json`. Built JavaScript and CSS files have new names with each build, so they can be cached for a long time safely. Visitors should not need to clear their cache after an update.
 
 **Sign-in sessions.**
-- **Keep me signed in on this device:** ticked (the default), the session survives closing the browser. Unticked, it ends when the tab is closed.
-- **Inactivity:** admins are signed out after 30 minutes without activity, and students after 60. One minute before, a warning appears with a **Stay signed in** button. Any mouse, keyboard, touch, or scroll activity resets the timer.
-- After an automatic sign-out, the sign-in page explains why.
-- The limits are set in `src/config/session.js`.
+- **Keep me signed in on this device:** ticked by default. It survives closing the browser. Unticked, the session ends when the tab closes.
+- **Session length:** counted from sign-in. Admins and editors are signed out after **8 hours**, students after **12 hours**. Five minutes before, a notice appears. When the time is up, the visitor is sent to the sign-in page, which says the session has expired.
+- The lengths are set in `src/config/session.js`.
 
 **Who is signed in.** The admin sidebar shows the signed-in email. The public site shows it in the top bar, with a **Sign out** link.
 
@@ -659,3 +658,40 @@ npx vercel --prod
 
 **Known limits.** Files uploaded before this change are still in Firebase Storage and must be uploaded again. Deleting a record doesn't delete its file in Supabase.
 
+## Admin features
+
+**Rich text.** Long-text fields (for example, the body of a news item, event, notice, or department) have a formatting toolbar: bold, italic, underline, bulleted and numbered lists, links, and clear formatting. Pasted text keeps no formatting from other sites. Saved text is cleaned before it's stored and again before it's shown, so scripts and unsafe links are removed. Older plain-text content still displays, with blank lines as paragraphs.
+
+**Draft preview.** Click **Show preview** in any editor to see the item as it will look on the public site. Drafts are marked clearly and are not visible to the public until published.
+
+**Roles.** There are two staff roles:
+- **Admin:** full access, including students, enquiries, roles and the audit trail.
+- **Editor:** manages site content and study material. Students, enquiries, roles and the audit trail are hidden.
+
+Admins grant or remove roles in **Roles**. The person must have a sign-in account first. After a role changes, they must sign out and sign in again. The first admin is still created with `npm run set-role -- email@college.edu admin`.
+
+**Audit trail.** Every create, edit, publish, draft, and delete is recorded with the person who made it and the time. Student access changes and role changes are recorded too. Entries can't be edited or deleted, and only admins can read them. Role changes are recorded on the server, so they can't be hidden by editing the browser.
+
+**Study material.** The course is chosen from a dropdown. The semester dropdown then lists only that course's semesters, so a study item can't point at a semester that doesn't exist. Deleting a study item also deletes its PDF from storage. Deleting any record also removes its stored file, and a file that can't be removed is reported.
+
+**Home-page notice pop-up.** Each notice has a **Priority** (higher numbers appear first) and a **Show in the pop-up** setting. The highest-priority notices marked for the pop-up (up to three) appear once when the home page is first opened. The pop-up returns when the set of pop-up notices changes, or when a notice's priority or title changes. Editing only the body text does not bring it back.
+
+**Session timing and the pop-up are per browser.** Each visitor sees the pop-up once per browser, so returning visitors aren't shown the same notices again.
+
+## Checking the code
+
+- `npm test` runs the unit tests.
+- `npm run lint` checks for undefined names and unused code. Undefined names are errors and should always be zero.
+- `npm run build` checks the production build.
+
+
+## Loading the college's content
+
+The `content-pack/` folder holds spreadsheet templates for faculty, notices, events, research, alumni, and careers, and a checklist of the facts and files the college must provide. Start with `content-pack/README.md`.
+
+```bash
+npm run import-content -- --dry-run   # check the spreadsheets (no credentials needed)
+npm run import-content                # import as drafts (needs GOOGLE_APPLICATION_CREDENTIALS)
+```
+
+Rows are imported as drafts. Review them in the admin before publishing.

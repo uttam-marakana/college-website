@@ -6,6 +6,7 @@ import UpdateBanner from '../components/common/UpdateBanner';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import SessionGuard from '../components/common/SessionGuard';
+import NoticePopup from '../components/common/NoticePopup';
 import Home from '../pages/Home';
 import { departments, programs } from '../data/academics';
 import CourseList from '../pages/CourseList';
@@ -42,6 +43,8 @@ const AdminDashboard = lazy(() => import('../pages/admin/AdminDashboard'));
 const AdminList = lazy(() => import('../pages/admin/AdminList'));
 const AdminEdit = lazy(() => import('../pages/admin/AdminEdit'));
 const AdminEnquiries = lazy(() => import('../pages/admin/AdminEnquiries'));
+const AdminAudit = lazy(() => import('../pages/admin/AdminAudit'));
+const AdminRoles = lazy(() => import('../pages/admin/AdminRoles'));
 
 // Detail routes share one generic component. Static fallbacks cover verified academic data.
 const detail = (collection, base, label, fallback) => (
@@ -55,12 +58,15 @@ export default function App() {
       <Analytics />
       <SpeedInsights />
       <SessionGuard />
+      <NoticePopup />
       <Routes>
         <Route path="admin/login" element={<AdminLogin />} />
         <Route path="admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
           <Route index element={<AdminDashboard />} />
           <Route path="enquiries" element={<AdminEnquiries />} />
           <Route path="students" element={<AdminStudents />} />
+          <Route path="audit" element={<AdminAudit />} />
+          <Route path="roles" element={<AdminRoles />} />
           <Route path=":collection" element={<AdminList />} />
           <Route path=":collection/:id" element={<AdminEdit />} />
         </Route>

@@ -17,7 +17,7 @@ const schema = Yup.object({
 // sees a card with their options. After signing in here, they are taken to the page they came from.
 export default function Login() {
   const t = useText();
-  const { loading, user, isStudent, isPending, isAdmin, isUnverified } = useAuth();
+  const { loading, user, isStudent, isPending, canEdit, isUnverified } = useAuth();
   const [resent, setResent] = useState(false);
   const location = useLocation();
   const [params] = useSearchParams();
@@ -53,7 +53,7 @@ export default function Login() {
         <p>Signed in as <strong>{user.email}</strong>.</p>
         <div className="hero-actions">
           <Link className="btn btn-primary" to={next}>Continue</Link>
-          {isAdmin && <Link className="btn btn-ghost" to="/admin">Admin panel</Link>}
+          {canEdit && <Link className="btn btn-ghost" to="/admin">Admin panel</Link>}
         </div>
         <button className="link-btn" onClick={signOutUser}>Sign out</button>
       </>,

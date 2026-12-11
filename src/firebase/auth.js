@@ -5,15 +5,21 @@ import {
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from './config';
 import { accessFor } from './accessRules';
+import { recordSignIn, clearSession } from '../services/session';
 
 // "Keep me signed in" stays signed in after the browser closes. Otherwise the session ends with the tab.
 export async function signIn(email, password, { remember = true } = {}) {
   await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
-  return signInWithEmailAndPassword(auth, email, password);
+  const credential = await signInWithEmailAndPassword(auth, email, password);
+  recordSignIn(credential.user.uid, remember);
+  return credential;
 }
 
 export function signOutUser() {
-  return auth ? signOut(auth) : Promise.resolve();
+  if (!auth) return Promise.resolve();
+  const uid = auth.currentUser?.uid;
+  if (uid) clearSession(uid);
+  return signOut(auth);
 }
 
 // Sends a reset link. The message shown is the same whether or not the account exists, so the page can't be used to check emails.
@@ -30,17 +36,18 @@ export function resendVerification(user) {
   return sendEmailVerification(user);
 }
 
-// Calls back with (user, isAdmin, isStudent, isPending, isUnverified).
+const SIGNED_OUT = { isAdmin: false, isEditor: false, canEdit: false, isStudent: false, isPending: false, isUnverified: false };
+
+// Calls back with (user, state), where state says what the account may do.
 export function subscribeAuth(callback) {
   if (!auth) {
-    callback(null, false, false, false, false);
+    callback(null, SIGNED_OUT);
     return () => {};
   }
   return onAuthStateChanged(auth, async (user) => {
-    if (!user) return callback(null, false, false, false, false);
+    if (!user) return callback(null, SIGNED_OUT);
     const { claims } = await user.getIdTokenResult();
     const profile = db ? await getDoc(doc(db, 'students', user.uid)).then((s) => (s.exists() ? s.data() : null)).catch(() => null) : null;
-    const state = accessFor({ role: claims.role, profile, emailVerified: user.emailVerified });
-    callback(user, state.isAdmin, state.isStudent, state.isPending, state.isUnverified);
+    callback(user, accessFor({ role: claims.role, profile, emailVerified: user.emailVerified }));
   });
 }

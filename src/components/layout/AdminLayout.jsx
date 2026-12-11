@@ -9,7 +9,7 @@ import useAuth from '../../hooks/useAuth';
 export default function AdminLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [open, setOpen] = useState(false);
   const menuButton = useRef(null);
   const sidebar = useRef(null);
@@ -70,10 +70,14 @@ export default function AdminLayout() {
 
         <nav className="admin-nav" aria-label="Admin sections">
           <NavLink end to="/admin">Dashboard</NavLink>
-          {Object.entries(collections).map(([key, c]) => (
-            <NavLink key={key} to={c.singleton ? `/admin/${key}/main` : `/admin/${key}`}>{c.label}</NavLink>
-          ))}
-          <NavLink to="/admin/enquiries">Enquiries</NavLink>
+          {Object.entries(collections)
+            .filter(([key]) => isAdmin || !['students'].includes(key))
+            .map(([key, c]) => (
+              <NavLink key={key} to={c.singleton ? `/admin/${key}/main` : `/admin/${key}`}>{c.label}</NavLink>
+            ))}
+          {isAdmin && <NavLink to="/admin/enquiries">Enquiries</NavLink>}
+          {isAdmin && <NavLink to="/admin/roles">Roles</NavLink>}
+          {isAdmin && <NavLink to="/admin/audit">Audit trail</NavLink>}
         </nav>
 
         <div className="admin-foot">

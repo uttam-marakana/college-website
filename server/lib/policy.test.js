@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateUpload, safeFileName, storagePath, canDownload, MAX_BYTES } from './policy';
+import { validateUpload, safeFileName, storagePath, canDownload, MAX_BYTES, validateRoleChange } from './policy';
 
 describe('upload validation', () => {
   it('accepts an image for the public area', () => {
@@ -44,5 +44,15 @@ describe('download access', () => {
   });
   it('lets admins open drafts', () => {
     expect(canDownload({ isAdmin: true, isStudent: true, status: 'draft' })).toBe(true);
+  });
+});
+
+describe('role changes', () => {
+  const base = { actorUid: 'a1', targetUid: 'u2', email: 'staff@college.edu', role: 'editor' };
+  it('allows granting an editor role', () => expect(validateRoleChange(base)).toBeNull());
+  it('rejects an unknown role', () => expect(validateRoleChange({ ...base, role: 'superuser' })).toMatch(/Choose/));
+  it('rejects an invalid email', () => expect(validateRoleChange({ ...base, email: 'not-an-email' })).toMatch(/email/));
+  it('stops an admin removing their own access', () => {
+    expect(validateRoleChange({ actorUid: 'a1', targetUid: 'a1', email: 'me@college.edu', role: 'none' })).toMatch(/own admin/);
   });
 });

@@ -23,7 +23,8 @@ export async function requireCaller(req) {
       const profile = await getFirestore().doc(`students/${decoded.uid}`).get();
       isStudent = profile.exists && profile.data().access === 'approved';
     }
-    return { uid: decoded.uid, isAdmin, isStudent };
+    const isEditor = decoded.role === 'editor';
+    return { uid: decoded.uid, email: decoded.email ?? '', isAdmin, isEditor, canManage: isAdmin || isEditor, isStudent };
   } catch {
     return null;
   }

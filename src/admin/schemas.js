@@ -14,7 +14,7 @@ export const SEMESTER_ID = /^sem-\d+$/;
 const textBase = [
   { name: 'title', label: 'Title', type: 'text', required: true },
   { name: 'summary', label: 'Summary', type: 'textarea' },
-  { name: 'body', label: 'Body (separate paragraphs with a blank line)', type: 'textarea' },
+  { name: 'body', label: 'Body', type: 'richtext' },
 ];
 
 // Fields for one semester, edited inside the course form.
@@ -60,7 +60,7 @@ const settingsFields = [
   { name: 'mobile', label: 'Mobile', type: 'text' },
   { name: 'email', label: 'Email', type: 'text' },
   { name: 'mapEmbed', label: 'Map embed link (Google Maps "Embed a map" address)', type: 'url' },
-  { name: 'overview', label: 'About overview', type: 'textarea' },
+  { name: 'overview', label: 'About overview', type: 'richtext' },
   { name: 'facilities', label: 'Campus facilities (one per line)', type: 'lines' },
   { name: 'campuses', label: 'Campuses', type: 'repeater', addLabel: 'Add campus', itemFields: [
     { name: 'name', label: 'Campus name', type: 'text', required: true },
@@ -74,9 +74,9 @@ const settingsFields = [
   { name: 'chairmanRole', label: 'Chairman title', type: 'text' },
   { name: 'qualifications', label: 'Chairman qualifications', type: 'text' },
   { name: 'network', label: 'Network description', type: 'textarea' },
-  { name: 'history', label: 'Our history', type: 'textarea' },
-  { name: 'mission', label: 'Mission', type: 'textarea' },
-  { name: 'vision', label: 'Vision', type: 'textarea' },
+  { name: 'history', label: 'Our history', type: 'richtext' },
+  { name: 'mission', label: 'Mission', type: 'richtext' },
+  { name: 'vision', label: 'Vision', type: 'richtext' },
   { name: 'navItems', label: 'Main menu', type: 'repeater', addLabel: 'Add menu item', itemFields: navFields },
   { name: 'footerInformation', label: 'Footer: Information links', type: 'repeater', addLabel: 'Add link', itemFields: navFields },
   { name: 'footerCompliance', label: 'Footer: Compliance links', type: 'repeater', addLabel: 'Add link', itemFields: navFields },
@@ -173,7 +173,13 @@ export const collections = {
       { name: 'designation', label: 'Designation', type: 'text' },
       { name: 'qualification', label: 'Qualification', type: 'text' }],
   },
-  notices: { label: 'Notices', fields: textBase },
+  notices: {
+    label: 'Notices',
+    fields: [...textBase,
+      { name: 'priority', label: 'Priority (higher numbers appear first in the pop-up)', type: 'number' },
+      { name: 'popup', label: 'Show in the pop-up on the home page', type: 'select',
+        options: ['none', 'popup'], labels: { none: 'No', popup: 'Yes' } }],
+  },
   news: {
     label: 'News',
     fields: [...textBase,
@@ -230,10 +236,10 @@ export const collections = {
       { name: 'kind', label: 'Type', type: 'select', required: true,
         options: RESOURCE_KINDS.map((k) => k.value),
         labels: Object.fromEntries(RESOURCE_KINDS.map((k) => [k.value, k.label])) },
-      { name: 'courseId', label: 'Course id (from the course web address, e.g. bca)', type: 'text', required: true },
-      { name: 'semesterId', label: 'Semester id (e.g. sem-1)', type: 'text', required: true },
+      { name: 'courseId', label: 'Course', type: 'select', required: true, options: [], optionsFrom: 'programs' },
+      { name: 'semesterId', label: 'Semester (from the chosen course)', type: 'select', required: true, options: [], semesterFor: 'courseId' },
       { name: 'summary', label: 'Summary', type: 'textarea' },
-      { name: 'body', label: 'Challenge or notes (for coding challenges)', type: 'textarea' },
+      { name: 'body', label: 'Challenge or notes (for coding challenges)', type: 'richtext' },
       { name: 'filePath', label: 'File (PDF, visible only to students)', type: 'file', folder: 'private/resources' },
     ],
   },

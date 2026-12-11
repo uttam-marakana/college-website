@@ -1,10 +1,11 @@
 import {
-  addDoc, collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, updateDoc,
+  addDoc, collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, updateDoc, writeBatch,
 } from 'firebase/firestore';
 import { db } from '../firebase/config';
 export { uploadFile } from './files';
 import { slugify } from '../utils/slugify';
 import { chunk } from '../utils/chunk';
+import { logChange } from './audit';
 
 // All functions below require an authenticated admin. Firestore rules and the file server functions enforce this.
 
@@ -26,6 +27,12 @@ export async function getAdmin(name, id) {
 // Creates or updates an item. Sets publishedAt the first time an item is published,
 // so public ordering stays stable across later edits.
 export async function saveItem(name, id, values, { keyed = false } = {}) {
+  const docId = await writeItem(name, id, values, { keyed });
+  await logChange({ action: id ? 'update' : 'create', collection: name, docId, title: values.title ?? values.name ?? docId });
+  return docId;
+}
+
+async function writeItem(name, id, values, { keyed = false } = {}) {
   const { id: _ignored, createdAt, updatedAt, ...data } = values;
 
   // Keyed documents (site settings, page text) have a fixed id and are saved by merging.
@@ -61,8 +68,11 @@ export async function saveItem(name, id, values, { keyed = false } = {}) {
   return ref_.id;
 }
 
+// Deletes one record and logs it. Stored files are removed by the list screen (see services/files.js).
 export async function removeItem(name, id) {
+  const before = name === 'resources' ? await getAdmin(name, id) : null;
   await deleteDoc(doc(db, name, id));
+  await logChange({ action: 'delete', collection: name, docId: id, title: before?.title ?? id });
 }
 
 export async function updateEnquiryStatus(id, status) {
@@ -75,6 +85,11 @@ const BATCH_LIMIT = 450;
 
 // Publishes or unpublishes several records. The first publish sets `publishedAt`, as for single records.
 export async function setStatusMany(name, items, status) {
+  await writeStatus(name, items, status);
+  await logChange({ action: status === 'published' ? 'bulk-publish' : 'bulk-draft', collection: name, docId: '-', title: `${items.length} items` });
+}
+
+async function writeStatus(name, items, status) {
   for (const group of chunk(items, BATCH_LIMIT)) {
     const batch = writeBatch(db);
     for (const item of group) {
@@ -87,7 +102,13 @@ export async function setStatusMany(name, items, status) {
 }
 
 // Deletes several records.
+// Deletes several records and logs the change. Stored files are removed by the list screen.
 export async function removeMany(name, ids) {
+  await writeRemove(name, ids);
+  await logChange({ action: 'bulk-delete', collection: name, docId: '-', title: `${ids.length} items` });
+}
+
+async function writeRemove(name, ids) {
   for (const group of chunk(ids, BATCH_LIMIT)) {
     const batch = writeBatch(db);
     for (const id of group) batch.delete(doc(db, name, id));

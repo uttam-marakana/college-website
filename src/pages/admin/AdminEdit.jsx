@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Formik, Form, Field, ErrorMessage, useFormikContext } from 'formik';
 import { collections, buildSchema, IMAGE_TYPES, PDF_TYPES, MAX_UPLOAD_BYTES } from '../../admin/schemas';
@@ -8,6 +8,8 @@ import { getAdmin, listAdmin, saveItem } from '../../services/admin';
 import { uploadFile } from '../../services/files';
 import { affectsPublicSite, scheduleRebuild } from '../../services/rebuild';
 import { departments as builtInDepartments, programs as builtInPrograms } from '../../data/academics';
+import RichText from '../../components/common/RichText';
+import { plainToHtml, sanitizeRich, toDisplayHtml } from '../../utils/richText';
 
 export default function AdminEdit() {
   const { collection: name, id } = useParams();
@@ -19,6 +21,7 @@ export default function AdminEdit() {
   const [optionSets, setOptionSets] = useState({});
   const [initial, setInitial] = useState(null);
   const [error, setError] = useState('');
+  const [showPreview, setShowPreview] = useState(false);
 
   // Dropdowns whose options come from Firestore (for example, a course's department).
   useEffect(() => {
@@ -29,8 +32,8 @@ export default function AdminEdit() {
       const docs = await listAdmin(f.optionsFrom, 'updatedAt').catch(() => []);
       const builtIn = f.optionsFrom === 'programs' ? builtInPrograms : builtInDepartments;
       const list = docs.length
-        ? docs.map((d) => ({ value: d.id, label: d.title }))
-        : builtIn.map((d) => ({ value: d.id, label: d.title }));
+        ? docs.map((d) => ({ value: d.id, label: d.title, semesters: d.semesters ?? [] }))
+        : builtIn.map((d) => ({ value: d.id, label: d.title, semesters: d.semesters ?? [] }));
       return [f.name, list];
     })).then((entries) => { if (active) setOptionSets(Object.fromEntries(entries)); });
     return () => { active = false; };
@@ -94,9 +97,15 @@ export default function AdminEdit() {
           }
         }}
       >
-        {({ isSubmitting }) => (
+        {({ isSubmitting, values }) => (
           <Form className="admin-form" noValidate>
-            {cfg.fields.map((f) => <FieldInput key={f.name} field={resolveField(f, optionSets)} />)}
+            <div className="admin-preview-toggle">
+              <button type="button" className="btn btn-ghost" aria-expanded={showPreview} onClick={() => setShowPreview((v) => !v)}>
+                {showPreview ? 'Hide preview' : 'Show preview'}
+              </button>
+            </div>
+            {showPreview && <DraftPreview values={values} />}
+            {cfg.fields.map((f) => <FieldInput key={f.name} field={resolveField(f, optionSets, values)} />)}
             {!hideStatus && (
               <div className="field">
                 <label htmlFor="status">Status</label>
@@ -127,6 +136,7 @@ function FieldInput({ field: f, prefix = '' }) {
   const id = `f-${name.replace(/[^a-zA-Z0-9]+/g, '-')}`;
   if (f.type === 'image' || f.type === 'file') return <UploadField field={f} />;
   if (f.type === 'repeater') return <RepeaterField field={f} />;
+  if (f.type === 'richtext') return <RichTextField field={f} />;
 
   return (
     <div className="field">
@@ -148,6 +158,7 @@ function FieldInput({ field: f, prefix = '' }) {
         />
       )}
       {f.type === 'lines' && <small className="muted-note">One item per line.</small>}
+      {f.semesterFor && !f.options?.length && <small className="muted-note">Choose a course first. Its semesters appear here.</small>}
       <ErrorMessage name={name} component="div" className="field-error" />
     </div>
   );
@@ -251,7 +262,17 @@ function saveErrorMessage(err) {
 }
 
 // Fills a dropdown's options from the loaded list, when the field takes its options from Firestore.
-function resolveField(f, optionSets) {
+function resolveField(f, optionSets, values = {}) {
+  if (f.semesterFor) {
+    // Semesters come from the chosen course, so a study item can only point at a real semester.
+    const course = (optionSets[f.semesterFor] ?? []).find((c) => c.value === values[f.semesterFor]);
+    const semesters = course?.semesters ?? [];
+    return {
+      ...f,
+      options: semesters.map((s) => s.id),
+      labels: Object.fromEntries(semesters.map((s) => [s.id, s.name ?? s.id])),
+    };
+  }
   if (!f.optionsFrom) return f;
   const list = optionSets[f.name] ?? [];
   return {
@@ -259,4 +280,95 @@ function resolveField(f, optionSets) {
     options: list.map((o) => o.value),
     labels: Object.fromEntries(list.map((o) => [o.value, o.label])),
   };
+}
+
+// Formatting toolbar and editable area for long text. The saved value is cleaned HTML.
+function RichTextField({ field: f }) {
+  const { values, setFieldValue } = useFormikContext();
+  const editor = useRef(null);
+  const initial = useRef(values[f.name]);
+  const id = `f-${f.name}`;
+
+  // Fill the editor once, from the saved text.
+  useEffect(() => {
+    if (editor.current) editor.current.innerHTML = toDisplayHtml(initial.current ?? '');
+  }, []);
+
+  function sync() {
+    if (editor.current) setFieldValue(f.name, sanitizeRich(editor.current.innerHTML));
+  }
+
+  function run(command, argument) {
+    editor.current?.focus();
+    document.execCommand(command, false, argument);
+    sync();
+  }
+
+  function addLink() {
+    const url = window.prompt('Web address, starting with https:// (or mailto:)');
+    if (!url) return;
+    if (!/^(https?:\/\/|mailto:)/i.test(url.trim())) {
+      window.alert('The address must start with https:// or mailto:');
+      return;
+    }
+    run('createLink', url.trim());
+  }
+
+  const tools = [
+    { label: 'Bold', text: 'B', run: () => run('bold') },
+    { label: 'Italic', text: 'I', run: () => run('italic') },
+    { label: 'Underline', text: 'U', run: () => run('underline') },
+    { label: 'Bulleted list', text: '• List', run: () => run('insertUnorderedList') },
+    { label: 'Numbered list', text: '1. List', run: () => run('insertOrderedList') },
+    { label: 'Add link', text: 'Link', run: addLink },
+    { label: 'Remove formatting', text: 'Clear', run: () => run('removeFormat') },
+  ];
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{f.label}{f.required && ' *'}</label>
+      <div className="rt-toolbar" role="toolbar" aria-label={`${f.label} formatting`}>
+        {tools.map((t) => (
+          <button key={t.label} type="button" aria-label={t.label} title={t.label} onMouseDown={(e) => e.preventDefault()} onClick={t.run}>
+            {t.text}
+          </button>
+        ))}
+      </div>
+      <div
+        id={id}
+        ref={editor}
+        className="rt-editor"
+        contentEditable
+        suppressContentEditableWarning
+        role="textbox"
+        aria-multiline="true"
+        aria-label={f.label}
+        onInput={sync}
+        onBlur={sync}
+        onPaste={(e) => {
+          e.preventDefault();
+          document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+          sync();
+        }}
+      />
+      <small className="muted-note">Use the buttons to format text. Pasted text keeps no formatting from other sites.</small>
+    </div>
+  );
+}
+
+// What the item will look like on the public site. Shown only in the editor.
+function DraftPreview({ values }) {
+  const live = values.status === 'published';
+  return (
+    <aside className="draft-preview" aria-label="Preview">
+      <p className="draft-badge">
+        {live ? 'Preview: this item is published' : 'Preview: draft, not visible to the public yet'}
+      </p>
+      {values.imageUrl && <img className="upload-preview" src={values.imageUrl} alt={values.imageAlt || ''} />}
+      <h2>{values.title || 'Untitled'}</h2>
+      {values.eventDate && <p className="muted-note">{values.eventDate}</p>}
+      {values.summary && <p className="lede">{values.summary}</p>}
+      <RichText value={values.body} />
+    </aside>
+  );
 }

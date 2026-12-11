@@ -13,12 +13,12 @@ const schema = Yup.object({
 });
 
 export default function AdminLogin() {
-  const { loading, user, isAdmin } = useAuth();
+  const { loading, user, canEdit } = useAuth();
   const [params] = useSearchParams();
   const timedOut = params.get('reason') === 'timeout';
   const [error, setError] = useState('');
 
-  if (!loading && user && isAdmin) return <Navigate to="/admin" replace />;
+  if (!loading && user && canEdit) return <Navigate to="/admin" replace />;
 
   return (
     <main className="admin-login">
@@ -57,9 +57,9 @@ export default function AdminLogin() {
                   <Field id="password" name="password" type="password" autoComplete="current-password" />
                   <ErrorMessage name="password" component="div" className="field-error" />
                 </div>
-                {timedOut && <p className="signin-notice">You were signed out after a period of inactivity. Please sign in again.</p>}
+                {timedOut && <p className="signin-notice">Your session has expired. Please sign in again.</p>}
                 {error && <p role="alert" className="form-status err">{error}</p>}
-                {!loading && user && !isAdmin && (
+                {!loading && user && !canEdit && (
                   <p role="alert" className="form-status err">
                     This account does not have admin access.{' '}
                     <button type="button" className="link-btn" onClick={signOutUser}>Sign out</button>

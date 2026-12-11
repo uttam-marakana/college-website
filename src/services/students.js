@@ -1,6 +1,7 @@
 import { createUserWithEmailAndPassword, deleteUser, sendEmailVerification } from 'firebase/auth';
 import { doc, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { chunk } from '../utils/chunk';
+import { logChange } from './audit';
 import { auth, db } from '../firebase/config';
 
 // Creates the login and the student profile. New students start with access "pending";
@@ -30,6 +31,7 @@ export async function registerStudent(values) {
 // Admin: approve, suspend or re-approve a student. Access takes effect for study material immediately.
 export async function updateStudentAccess(id, access) {
   await updateDoc(doc(db, 'students', id), { access, updatedAt: serverTimestamp() });
+  await logChange({ action: 'access-changed', collection: 'students', docId: id, title: `${access}` });
 }
 
 // Readable message for sign-up errors from Firebase.
@@ -48,6 +50,7 @@ export async function updateStudentAccessMany(ids, access) {
     for (const id of group) batch.update(doc(db, 'students', id), { access, updatedAt: serverTimestamp() });
     await batch.commit();
   }
+  await logChange({ action: 'access-changed', collection: 'students', docId: '-', title: `${ids.length} students set to ${access}` });
 }
 
 // Admin: remove several student profiles. The login itself stays; without a profile the student has no access.
@@ -57,6 +60,7 @@ export async function removeStudents(ids) {
     for (const id of group) batch.delete(doc(db, 'students', id));
     await batch.commit();
   }
+  await logChange({ action: 'student-removed', collection: 'students', docId: '-', title: `${ids.length} profiles` });
 }
 
 // Student: update your own details. Access is not part of this update, so the rules keep it as it was.

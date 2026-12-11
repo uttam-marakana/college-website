@@ -1,71 +1,49 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useAuth from '../../hooks/useAuth';
 import { signOutUser } from '../../firebase/auth';
-import { IDLE_MINUTES, WARNING_SECONDS } from '../../config/session';
+import { sessionExpiresAt, sessionState } from '../../config/session';
+import { recordSignIn, sessionStartFor, clearSession } from '../../services/session';
 
-const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'touchstart', 'scroll', 'wheel'];
-
-// Signs a signed-in visitor out after a period of inactivity, with a warning first.
-// Any activity restarts the timer. Admins sign in again at the admin login; students at /login.
+// Ends the session a fixed time after sign-in (8 hours for admins and editors, 12 hours for students).
+// Shows a warning during the last few minutes. When the time is up, the visitor is signed out and sent to sign-in.
 export default function SessionGuard() {
-  const { user, isAdmin, loading } = useAuth();
+  const { user, canEdit, loading } = useAuth();
   const navigate = useNavigate();
-  const [secondsLeft, setSecondsLeft] = useState(0);
-  const restart = useRef(() => {});
+  const [minutesLeft, setMinutesLeft] = useState(null);
 
   useEffect(() => {
     if (loading || !user) {
-      setSecondsLeft(0);
+      setMinutesLeft(null);
       return undefined;
     }
 
-    const limitMs = (isAdmin ? IDLE_MINUTES.admin : IDLE_MINUTES.student) * 60 * 1000;
-    const warnAfterMs = Math.max(0, limitMs - WARNING_SECONDS * 1000);
-    let warnTimer;
-    let endTimer;
-    let countdown;
+    // Accounts signed in before this rule existed have no recorded start time, so the session starts now.
+    if (sessionStartFor(user.uid) === null) recordSignIn(user.uid, true);
+    const expiresAt = sessionExpiresAt(sessionStartFor(user.uid), canEdit);
 
-    const clearAll = () => {
-      clearTimeout(warnTimer);
-      clearTimeout(endTimer);
-      clearInterval(countdown);
-    };
-
-    const start = () => {
-      clearAll();
-      setSecondsLeft(0);
-      warnTimer = setTimeout(() => {
-        let left = WARNING_SECONDS;
-        setSecondsLeft(left);
-        countdown = setInterval(() => {
-          left -= 1;
-          setSecondsLeft(left);
-        }, 1000);
-      }, warnAfterMs);
-      endTimer = setTimeout(async () => {
-        clearAll();
+    const check = async () => {
+      const state = sessionState(Date.now(), expiresAt);
+      if (state === 'expired') {
+        clearInterval(timer);
+        clearSession(user.uid);
         await signOutUser();
-        navigate(isAdmin ? '/admin/login?reason=timeout' : '/login?reason=timeout', { replace: true });
-      }, limitMs);
+        navigate(canEdit ? '/admin/login?reason=timeout' : '/login?reason=timeout', { replace: true });
+        return;
+      }
+      setMinutesLeft(state === 'warning' ? Math.ceil((expiresAt - Date.now()) / 60000) : null);
     };
 
-    const onActivity = () => { if (!document.hidden) start(); };
-    restart.current = start;
-    start();
-    ACTIVITY_EVENTS.forEach((e) => window.addEventListener(e, onActivity, { passive: true }));
-    return () => {
-      clearAll();
-      ACTIVITY_EVENTS.forEach((e) => window.removeEventListener(e, onActivity));
-    };
-  }, [loading, user, isAdmin, navigate]);
+    const timer = setInterval(check, 15000);
+    check();
+    return () => clearInterval(timer);
+  }, [loading, user, canEdit, navigate]);
 
-  if (!secondsLeft) return null;
+  if (minutesLeft === null) return null;
 
   return (
     <div className="session-banner" role="alert">
-      <span>You will be signed out in {secondsLeft} seconds because of inactivity.</span>
-      <button className="btn btn-primary" onClick={() => restart.current()}>Stay signed in</button>
+      <span>Your session ends in about {minutesLeft} minute{minutesLeft === 1 ? '' : 's'}. Save your work; you will then need to sign in again.</span>
     </div>
   );
 }

@@ -13,7 +13,6 @@ export default function useSavedDocument(collection, id, defaults) {
     });
     return () => { active = false; };
     // Defaults are fixed per document; only the document identity should re-run the load.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [collection, id]);
 
   return value;

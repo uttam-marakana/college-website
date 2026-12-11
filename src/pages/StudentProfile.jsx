@@ -15,7 +15,7 @@ import { formatDate } from '../components/content/ContentCard';
 // A signed-in student's own details. They can change their name, phone, enrolment, course and year.
 export default function StudentProfile() {
   const t = useText();
-  const { loading, user, isStudent, isAdmin } = useAuth();
+  const { loading, user, isStudent, canEdit } = useAuth();
   const courses = useCourses();
   const [profile, setProfile] = useState(null);
   const [message, setMessage] = useState('');
@@ -29,7 +29,7 @@ export default function StudentProfile() {
 
   if (loading) return <p className="container section">Loading…</p>;
   if (!user) return <Navigate to="/login" replace state={{ from: '/profile' }} />;
-  if (!isStudent && !isAdmin) {
+  if (!isStudent && !canEdit) {
     return (
       <section className="container section">
         <SEO title="My profile" path="/profile" noindex />
