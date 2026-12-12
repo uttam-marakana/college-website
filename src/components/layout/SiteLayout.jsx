@@ -99,22 +99,22 @@ export default function SiteLayout() {
           >
             <span className={`nav-toggle-icon ${open ? 'is-open' : ''}`} aria-hidden="true"><i /><i /><i /></span>
           </button>
+          <nav ref={primaryNav} id="primary-nav" className={`primary-nav ${open ? 'open' : ''}`} aria-label="Primary">
+            <div className="nav-drawer-head">
+              <span>Explore</span>
+              <button type="button" className="nav-drawer-close" onClick={() => { setOpen(false); menuButton.current?.focus(); }} aria-label="Close navigation menu">×</button>
+            </div>
+            {navItems.map((item) => (
+              <NavLink key={item.to} to={item.to}>{item.label}<span aria-hidden="true">↗</span></NavLink>
+            ))}
+            {user ? <>
+              <Link className="nav-account-link" to="/profile" onClick={() => setOpen(false)}>My profile</Link>
+              <button className="nav-account-link nav-account-button" type="button" onClick={() => signOutUser()}>Sign out</button>
+            </> : <Link className="nav-account-link" to="/login" onClick={() => setOpen(false)}>Student login</Link>}
+            <Link className="btn btn-primary nav-apply" to="/admissions" onClick={() => setOpen(false)}>Apply now</Link>
+          </nav>
         </div>
         {open && <button className="nav-backdrop" type="button" aria-label="Close navigation menu" onClick={() => { setOpen(false); menuButton.current?.focus(); }} />}
-        <nav ref={primaryNav} id="primary-nav" className={`primary-nav ${open ? 'open' : ''}`} aria-label="Primary" inert={!open}>
-          <div className="nav-drawer-head">
-            <span>Explore</span>
-            <button type="button" className="nav-drawer-close" onClick={() => { setOpen(false); menuButton.current?.focus(); }} aria-label="Close navigation menu">×</button>
-          </div>
-          {navItems.map((item) => (
-            <NavLink key={item.to} to={item.to}>{item.label}<span aria-hidden="true">↗</span></NavLink>
-          ))}
-          {user ? <>
-            <Link className="nav-account-link" to="/profile" onClick={() => setOpen(false)}>My profile</Link>
-            <button className="nav-account-link nav-account-button" type="button" onClick={() => signOutUser()}>Sign out</button>
-          </> : <Link className="nav-account-link" to="/login" onClick={() => setOpen(false)}>Student login</Link>}
-          <Link className="btn btn-primary nav-apply" to="/admissions" onClick={() => setOpen(false)}>Apply now</Link>
-        </nav>
       </header>
 
       <main id="main">

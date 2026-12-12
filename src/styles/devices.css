@@ -180,3 +180,22 @@ body {
   .nav-toggle-icon i, .header-wrap .primary-nav { transition-duration: .01ms !important; }
   .nav-backdrop, .footer-disclosure-content { animation-duration: .01ms !important; }
 }
+
+/* Desktop keeps the primary links in the header. The drawer is tablet/mobile only. */
+@media (min-width: 1025px) {
+  .site-header { justify-content: flex-start; }
+  .site-header .brand { flex: 0 0 auto; }
+  .site-header .nav-toggle { display: none; }
+  .header-wrap .primary-nav {
+    position: static; inset: auto; display: flex; flex: 1 1 auto; flex-direction: row; align-items: center; justify-content: flex-end;
+    gap: 4px; width: auto; height: auto; margin: 0; padding: 0; overflow: visible; border: 0; border-radius: 0;
+    background: transparent; box-shadow: none; transform: none; visibility: visible; pointer-events: auto; transition: none;
+  }
+  .header-wrap .primary-nav .nav-drawer-head { display: none; }
+  .header-wrap .primary-nav > a:not(.btn) { min-height: 0; padding: 7px 11px; border-radius: 999px; color: var(--ink); font-size: .9rem; font-weight: 500; }
+  .header-wrap .primary-nav > a:not(.btn) span { display: none; }
+  .header-wrap .primary-nav > a:not(.btn):hover, .header-wrap .primary-nav > a.active { background: rgba(255,255,255,.8); color: var(--ink); }
+  .header-wrap .primary-nav > .nav-account-link { display: none; }
+  .header-wrap .primary-nav .nav-apply { display: inline-flex; min-height: 0; margin-left: 8px; padding: 9px 16px; font-size: .88rem; }
+  .nav-backdrop { display: none; }
+}
