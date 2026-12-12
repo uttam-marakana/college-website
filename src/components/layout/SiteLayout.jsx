@@ -105,7 +105,7 @@ export default function SiteLayout() {
               <button type="button" className="nav-drawer-close" onClick={() => { setOpen(false); menuButton.current?.focus(); }} aria-label="Close navigation menu">×</button>
             </div>
             {navItems.map((item) => (
-              <NavLink key={item.to} to={item.to}>{item.label}<span aria-hidden="true">↗</span></NavLink>
+              <NavLink key={item.to} to={item.to} className={({ isActive }) => (isActive ? 'active' : undefined)}>{item.label}<span aria-hidden="true">↗</span></NavLink>
             ))}
             {user ? <>
               <Link className="nav-account-link" to="/profile" onClick={() => setOpen(false)}>My profile</Link>
