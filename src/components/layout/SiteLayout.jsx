@@ -32,6 +32,18 @@ export default function SiteLayout() {
       if (event.key === 'Escape') {
         setOpen(false);
         menuButton.current?.focus();
+      } else if (event.key === 'Tab') {
+        const focusable = primaryNav.current?.querySelectorAll('a[href], button:not(:disabled)');
+        if (!focusable?.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
     document.body.style.overflow = 'hidden';
@@ -170,8 +182,12 @@ function FooterDisclosure({ title, children }) {
       setExpanded(false);
     };
     update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
+    if (query.addEventListener) {
+      query.addEventListener('change', update);
+      return () => query.removeEventListener('change', update);
+    }
+    query.addListener(update);
+    return () => query.removeListener(update);
   }, []);
 
   return (
