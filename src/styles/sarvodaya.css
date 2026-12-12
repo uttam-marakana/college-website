@@ -35,8 +35,10 @@
 .btn-glass { color: #fff; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .35); }
 .btn-glass:hover { background: rgba(255, 255, 255, .24); }
 .slider-controls {
-  position: absolute; bottom: 96px; left: 50%; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 10px; z-index: 2;
+  position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; justify-content: center; gap: 8px; z-index: 2;
+  max-width: calc(100% - 28px); padding: 5px 8px; border: 1px solid rgba(255,255,255,.16);
+  border-radius: 999px; background: rgba(31,23,22,.38); backdrop-filter: blur(10px);
 }
 .slider-btn {
   width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .4);
@@ -52,7 +54,6 @@
 }
 .dot.active::before { width: 28px; background: #fff; }
 .slider-controls button:focus-visible { box-shadow: 0 0 0 3px rgba(255, 255, 255, .6); }
-
 /* Stats band overlapping the hero */
 .stat-section { margin-top: -48px; position: relative; z-index: 3; }
 .stat-band { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 20px; }

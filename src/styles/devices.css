@@ -33,9 +33,16 @@ body {
 }
 @media (max-width: 767px) {
   .hero-slider { height: clamp(500px, 72vh, 620px); height: clamp(500px, 72svh, 620px); }
-  .slide-content { padding-bottom: 150px; }
+  .slide-content { padding: 28px 20px 104px; justify-content: flex-end; }
   .slide-content h1, .slide-content h2 { font-size: clamp(1.45rem, 6.6vw, 1.75rem); }
   .slide-content p { font-size: .92rem; }
+  .slide-overlay { background: linear-gradient(0deg, rgba(31,23,22,.92) 0%, rgba(31,23,22,.52) 58%, rgba(31,23,22,.18) 100%); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+  .hero-actions .btn { width: auto; }
+  .slider-controls { bottom: 14px; gap: 3px; }
+  .slider-btn { flex: 0 0 36px; }
+  .dot { width: 19px; }
+  .dot.active::before { width: 20px; }
   .stat-section { margin-top: -36px; }
   .stat-band { padding: 16px; }
   .page-banner { padding: 36px 0 28px; }
