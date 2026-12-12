@@ -99,7 +99,7 @@ export default function AdminList() {
           <h1>{cfg.label}</h1>
           {cfg.keyed && <p className="muted-note">Each page's text. Leave a field empty to use the built-in text.</p>}
         </div>
-        {!cfg.keyed && <Link className="btn btn-primary" to={`/admin/${name}/new`}>New item</Link>}
+        {!cfg.keyed && items?.length > 0 && <Link className="btn btn-primary" to={`/admin/${name}/new`}>New item</Link>}
       </div>
 
       {selectable && selected.size > 0 && (
@@ -114,7 +114,17 @@ export default function AdminList() {
 
       {message && <p role="status" className="form-status">{message}</p>}
       {items === null && <p>Loading…</p>}
-      {items?.length === 0 && <p>No items yet. Create the first one.</p>}
+      {items?.length === 0 && (
+        <section className="admin-empty-state" aria-labelledby="admin-empty-title">
+          <div className="admin-empty-art" aria-hidden="true"><span>＋</span><i /><i /><i /></div>
+          <div className="admin-empty-copy">
+            <span className="admin-empty-kicker">A fresh start</span>
+            <h2 id="admin-empty-title">Nothing here yet</h2>
+            <p>This collection is empty. Add its first item to get started.</p>
+            {!cfg.keyed && <Link className="btn btn-primary" to={`/admin/${name}/new`}>Create first item <span aria-hidden="true">→</span></Link>}
+          </div>
+        </section>
+      )}
       {items?.length > 0 && (
         <div className="table-wrap">
           <table className="admin-table">
