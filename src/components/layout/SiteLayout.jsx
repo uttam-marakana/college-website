@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useSettings, useText } from '../common/SettingsContext';
 import useAuth from '../../hooks/useAuth';
@@ -9,6 +9,8 @@ import SEO from '../common/SEO';
 
 export default function SiteLayout() {
   const [open, setOpen] = useState(false);
+  const menuButton = useRef(null);
+  const primaryNav = useRef(null);
   const { pathname } = useLocation();
   const courses = useCourses();
   const settings = useSettings();
@@ -22,6 +24,24 @@ export default function SiteLayout() {
     setOpen(false);
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKeyDown);
+    primaryNav.current?.querySelector('a')?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
 
   return (
     <>
@@ -55,23 +75,34 @@ export default function SiteLayout() {
         <div className="glass site-header">
           <Link to="/" className="brand" aria-label={`${settings.name} home`}>
             <img src="/logo.png" alt="" height="48" style={{ width: 'auto' }} />
-            <span>{settings.name}</span>
           </Link>
           <button
+            ref={menuButton}
             className="nav-toggle"
+            type="button"
+            aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={open}
             aria-controls="primary-nav"
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? 'Close' : 'Menu'}
+            <span className={`nav-toggle-icon ${open ? 'is-open' : ''}`} aria-hidden="true"><i /><i /><i /></span>
           </button>
-          <nav id="primary-nav" className={`nav ${open ? 'open' : ''}`} aria-label="Primary">
-            {navItems.map((item) => (
-              <NavLink key={item.to} to={item.to}>{item.label}</NavLink>
-            ))}
-          </nav>
-          <Link className="btn btn-primary header-cta" to="/admissions">Apply now</Link>
         </div>
+        {open && <button className="nav-backdrop" type="button" aria-label="Close navigation menu" onClick={() => { setOpen(false); menuButton.current?.focus(); }} />}
+        <nav ref={primaryNav} id="primary-nav" className={`primary-nav ${open ? 'open' : ''}`} aria-label="Primary" inert={!open}>
+          <div className="nav-drawer-head">
+            <span>Explore</span>
+            <button type="button" className="nav-drawer-close" onClick={() => { setOpen(false); menuButton.current?.focus(); }} aria-label="Close navigation menu">×</button>
+          </div>
+          {navItems.map((item) => (
+            <NavLink key={item.to} to={item.to}>{item.label}<span aria-hidden="true">↗</span></NavLink>
+          ))}
+          {user ? <>
+            <Link className="nav-account-link" to="/profile" onClick={() => setOpen(false)}>My profile</Link>
+            <button className="nav-account-link nav-account-button" type="button" onClick={() => signOutUser()}>Sign out</button>
+          </> : <Link className="nav-account-link" to="/login" onClick={() => setOpen(false)}>Student login</Link>}
+          <Link className="btn btn-primary nav-apply" to="/admissions" onClick={() => setOpen(false)}>Apply now</Link>
+        </nav>
       </header>
 
       <main id="main">
@@ -83,8 +114,11 @@ export default function SiteLayout() {
       <footer className="site-footer">
         <div className="container">
           <div className="footer-grid wide">
-            <div>
-              <strong className="footer-title">{settings.name}</strong>
+            <div className="footer-brand-block">
+              <Link to="/" className="footer-brand" aria-label={`${settings.name} home`}>
+                <img src="/logo.png" alt="" width="44" height="44" />
+                <strong>{settings.name}</strong>
+              </Link>
               <p>{settings.description}</p>
               <div className="footer-social">
                 {settings.social.map((s) => (
@@ -92,39 +126,60 @@ export default function SiteLayout() {
                 ))}
               </div>
             </div>
-            <div>
-              <strong className="footer-title">{t('footer.courses')}</strong>
+            <FooterDisclosure title={t('footer.courses')}>
               <ul>
                 {courses.map((p) => (
                   <li key={p.id}><Link to={`/programs/${p.id}`}>{p.title}</Link></li>
                 ))}
               </ul>
-            </div>
-            <div>
-              <strong className="footer-title">{t('footer.information')}</strong>
+            </FooterDisclosure>
+            <FooterDisclosure title={t('footer.information')}>
               <ul>
                 {footerInformation.map((l) => <li key={l.to}><Link to={l.to}>{l.label}</Link></li>)}
               </ul>
-            </div>
-            <div>
-              <strong className="footer-title">{t('footer.compliance')}</strong>
+            </FooterDisclosure>
+            <FooterDisclosure title={t('footer.compliance')}>
               <ul>
                 {footerCompliance.map((l) => <li key={l.to}><Link to={l.to}>{l.label}</Link></li>)}
               </ul>
-            </div>
-            <div>
-              <strong className="footer-title">{t('footer.contact')}</strong>
+            </FooterDisclosure>
+            <FooterDisclosure title={t('footer.contact')}>
               <ul>
                 <li>{settings.address}</li>
                 <li><a href={`tel:${settings.phone.replace(/[^0-9+]/g, '')}`}>{settings.phone}</a></li>
                 <li>Mobile: <a href={`tel:+91${settings.mobile}`}>{settings.mobile}</a></li>
                 <li><a href={`mailto:${settings.email}`}>{settings.email}</a></li>
               </ul>
-            </div>
+            </FooterDisclosure>
           </div>
           <p className="copy">© {new Date().getFullYear()} {settings.name}, {settings.city}. Affiliated to {settings.affiliation}.</p>
         </div>
       </footer>
     </>
+  );
+}
+
+function FooterDisclosure({ title, children }) {
+  const [compact, setCompact] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 1024px)');
+    const update = () => {
+      setCompact(query.matches);
+      setExpanded(false);
+    };
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
+  return (
+    <details className={`footer-disclosure ${compact ? 'is-compact' : ''}`} open={!compact || expanded} onToggle={(event) => {
+      if (compact) setExpanded(event.currentTarget.open);
+    }}>
+      <summary className="footer-title">{title}</summary>
+      <div className="footer-disclosure-content">{children}</div>
+    </details>
   );
 }

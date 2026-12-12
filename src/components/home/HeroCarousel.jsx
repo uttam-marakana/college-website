@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 const INTERVAL_MS = 6000;
 
@@ -34,9 +34,21 @@ export default function HeroCarousel({ slides }) {
             aria-hidden={!active}
             inert={!active}
           >
-            <img src={s.image} alt={s.alt} loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'low'} />
+            <motion.img
+              src={s.image}
+              alt={s.alt}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchPriority={i === 0 ? 'high' : 'low'}
+              animate={{ scale: active && !reduce ? 1.045 : 1 }}
+              transition={{ duration: reduce ? 0.01 : active ? INTERVAL_MS / 1000 : 0.65, ease: 'linear' }}
+            />
             <div className="slide-overlay" />
-            <div className="slide-content">
+            <motion.div
+              className="slide-content"
+              initial={false}
+              animate={active ? { opacity: 1, y: 0 } : { opacity: 0, y: reduce ? 0 : 12 }}
+              transition={{ duration: reduce ? 0.01 : 0.58, ease: [0.22, 1, 0.36, 1] }}
+            >
               <span className="eyebrow eyebrow-light">{s.eyebrow}</span>
               <Heading>{s.title}</Heading>
               <p>{s.text}</p>
@@ -44,7 +56,7 @@ export default function HeroCarousel({ slides }) {
                 <Link className="btn btn-primary" to="/admissions">Apply now</Link>
                 <Link className="btn btn-glass" to="/programs">Explore courses</Link>
               </div>
-            </div>
+            </motion.div>
           </div>
         );
       })}
