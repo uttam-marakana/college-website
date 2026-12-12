@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import SEO from '../common/SEO';
 import { collections } from '../../admin/schemas';
 import { signOutUser } from '../../firebase/auth';
@@ -11,11 +12,19 @@ export default function AdminLayout() {
   const { pathname } = useLocation();
   const { user, isAdmin } = useAuth();
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState({ content: true, operations: true, settings: false });
   const menuButton = useRef(null);
   const sidebar = useRef(null);
 
   // Close the drawer after navigating.
   useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    const section = pathname.split('/')[2];
+    const settings = ['siteSettings', 'siteText', 'admissions', 'contacts'];
+    const operations = ['enquiries', 'students', 'roles', 'audit'];
+    const group = settings.includes(section) ? 'settings' : operations.includes(section) ? 'operations' : 'content';
+    setExpanded((current) => ({ ...current, [group]: true }));
+  }, [pathname]);
 
   // While the drawer is open: Escape closes it, the page behind can't scroll, and focus moves into the menu.
   useEffect(() => {
@@ -70,14 +79,25 @@ export default function AdminLayout() {
 
         <nav className="admin-nav" aria-label="Admin sections">
           <NavLink end to="/admin">Dashboard</NavLink>
-          {Object.entries(collections)
-            .filter(([key]) => isAdmin || !['students'].includes(key))
-            .map(([key, c]) => (
-              <NavLink key={key} to={c.singleton ? `/admin/${key}/main` : `/admin/${key}`}>{c.label}</NavLink>
-            ))}
-          {isAdmin && <NavLink to="/admin/enquiries">Enquiries</NavLink>}
-          {isAdmin && <NavLink to="/admin/roles">Roles</NavLink>}
-          {isAdmin && <NavLink to="/admin/audit">Audit trail</NavLink>}
+          {[
+            { id: 'content', label: 'Content', items: Object.entries(collections).filter(([key]) => !['siteSettings', 'siteText', 'admissions', 'contacts', 'students'].includes(key)) },
+            { id: 'operations', label: 'Operations', items: isAdmin ? [['enquiries', { label: 'Enquiries' }], ['students', { label: 'Students' }], ['roles', { label: 'Roles' }], ['audit', { label: 'Audit trail' }]] : [] },
+            { id: 'settings', label: 'Site configuration', items: ['siteSettings', 'siteText', 'admissions', 'contacts'].map((key) => [key, collections[key]]) },
+          ].filter((group) => group.items.length > 0).map((group) => (
+            <section className="admin-nav-group" key={group.id}>
+              <button className="admin-nav-toggle" aria-expanded={expanded[group.id]} onClick={() => setExpanded((v) => ({ ...v, [group.id]: !v[group.id] }))}>
+                <span>{group.label}</span><span className="admin-chevron" aria-hidden="true">{expanded[group.id] ? '⌄' : '›'}</span>
+              </button>
+              <AnimatePresence initial={false}>
+                {expanded[group.id] && <motion.div className="admin-nav-sub" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.18 }}>
+                  {group.items.map(([key, c]) => {
+                    const to = key === 'enquiries' || key === 'roles' || key === 'audit' ? `/admin/${key}` : c.singleton ? `/admin/${key}/main` : `/admin/${key}`;
+                    return <NavLink key={key} to={to}>{c.label}</NavLink>;
+                  })}
+                </motion.div>}
+              </AnimatePresence>
+            </section>
+          ))}
         </nav>
 
         <div className="admin-foot">
