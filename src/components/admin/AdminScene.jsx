@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
-import { useReducedMotion } from 'framer-motion';
-import * as THREE from 'three';
+import { useEffect, useRef } from "react";
+import { useReducedMotion } from "framer-motion";
+import * as THREE from "three";
 
 // Lightweight decorative scene for the admin overview. It does not carry data or controls.
 export default function AdminScene() {
@@ -18,7 +18,7 @@ export default function AdminScene() {
     try {
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     } catch {
-      element.classList.add('admin-scene-fallback');
+      element.classList.add("admin-scene-fallback");
       return undefined;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -34,18 +34,32 @@ export default function AdminScene() {
 
     const core = new THREE.Mesh(
       new THREE.IcosahedronGeometry(1.05, 2),
-      new THREE.MeshStandardMaterial({ color: 0xe94832, roughness: 0.34, metalness: 0.18, flatShading: true }),
+      new THREE.MeshStandardMaterial({
+        color: 0xe94832,
+        roughness: 0.34,
+        metalness: 0.18,
+        flatShading: true,
+      }),
     );
     group.add(core);
     const wire = new THREE.Mesh(
       new THREE.IcosahedronGeometry(1.11, 1),
-      new THREE.MeshBasicMaterial({ color: 0xffc2a9, wireframe: true, transparent: true, opacity: 0.48 }),
+      new THREE.MeshBasicMaterial({
+        color: 0xffc2a9,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.48,
+      }),
     );
     group.add(wire);
 
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(1.45, 0.012, 8, 96),
-      new THREE.MeshBasicMaterial({ color: 0xdd281e, transparent: true, opacity: 0.58 }),
+      new THREE.MeshBasicMaterial({
+        color: 0xdd281e,
+        transparent: true,
+        opacity: 0.58,
+      }),
     );
     ring.rotation.set(0.8, 0.3, -0.45);
     group.add(ring);
@@ -78,7 +92,8 @@ export default function AdminScene() {
       observer.disconnect();
       scene.traverse((object) => {
         object.geometry?.dispose();
-        if (Array.isArray(object.material)) object.material.forEach((material) => material.dispose());
+        if (Array.isArray(object.material))
+          object.material.forEach((material) => material.dispose());
         else object.material?.dispose();
       });
       renderer.dispose();

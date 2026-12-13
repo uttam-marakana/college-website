@@ -198,11 +198,17 @@
 
 /* Grouped admin navigation */
 .admin-nav-group { display: grid; gap: 2px; }
-.admin-nav-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 9px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: .73rem; font-weight: 750; letter-spacing: .09em; text-align: left; text-transform: uppercase; cursor: pointer; }
+.admin-nav-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 9px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: .73rem; font-weight: 750; letter-spacing: .09em; text-align: left; text-transform: uppercase; cursor: pointer; }
 .admin-nav-toggle:hover { color: var(--ink); background: rgba(255,255,255,.65); }
 .admin-chevron { font-size: 1.1rem; line-height: 1; }
 .admin-nav-sub { display: grid; gap: 2px; overflow: hidden; }
-.admin-nav-sub a { margin-left: 8px; padding-left: 14px; }
+.admin-nav-sub a { margin-left: 6px; padding-left: 14px; }
+.admin-nav-sub a.active { background: rgba(221,40,30,.08); }
+.admin-nav-toggle:focus-visible { outline: none; box-shadow: var(--focus); }
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar, .admin-backdrop, .admin-nav-sub { transition-duration: .01ms !important; }
+}
 
 /* Admin dashboard */
 .admin-kicker { color: var(--accent); font-size: .7rem; font-weight: 800; letter-spacing: .13em; }

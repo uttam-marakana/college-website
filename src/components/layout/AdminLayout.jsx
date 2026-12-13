@@ -85,11 +85,28 @@ export default function AdminLayout() {
             { id: 'settings', label: 'Site configuration', items: ['siteSettings', 'siteText', 'admissions', 'contacts'].map((key) => [key, collections[key]]) },
           ].filter((group) => group.items.length > 0).map((group) => (
             <section className="admin-nav-group" key={group.id}>
-              <button className="admin-nav-toggle" aria-expanded={expanded[group.id]} onClick={() => setExpanded((v) => ({ ...v, [group.id]: !v[group.id] }))}>
+              <button
+                type="button"
+                className="admin-nav-toggle"
+                aria-expanded={expanded[group.id]}
+                aria-controls={`admin-nav-${group.id}`}
+                onClick={() =>
+                  setExpanded((v) => ({ ...v, [group.id]: !v[group.id] }))
+                }
+              >
                 <span>{group.label}</span><span className="admin-chevron" aria-hidden="true">{expanded[group.id] ? '⌄' : '›'}</span>
               </button>
               <AnimatePresence initial={false}>
-                {expanded[group.id] && <motion.div className="admin-nav-sub" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.18 }}>
+                {expanded[group.id] && <motion.div
+                  id={`admin-nav-${group.id}`}
+                  className="admin-nav-sub"
+                  role="region"
+                  aria-label={`${group.label} navigation`}
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                >
                   {group.items.map(([key, c]) => {
                     const to = key === 'enquiries' || key === 'roles' || key === 'audit' ? `/admin/${key}` : c.singleton ? `/admin/${key}/main` : `/admin/${key}`;
                     return <NavLink key={key} to={to}>{c.label}</NavLink>;

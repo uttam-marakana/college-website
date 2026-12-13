@@ -1,8 +1,8 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { defaultSettings, mergeSettings } from '../../config/settings';
-import { fetchSettings, fetchDocument } from '../../services/content';
-import { TEXT_VALUES } from '../../config/uiText';
-import { mergeDefaults } from '../../config/mergeDefaults';
+import { createContext, useContext, useEffect, useState } from "react";
+import { defaultSettings, mergeSettings } from "../../config/settings";
+import { fetchSettings, fetchDocument } from "../../services/content";
+import { TEXT_VALUES } from "../../config/uiText";
+import { mergeDefaults } from "../../config/mergeDefaults";
 
 // Provides institutional details to the whole site. Starts with the built-in values,
 // then replaces them with the saved Site settings once they load.
@@ -15,9 +15,15 @@ export function SettingsProvider({ children }) {
 
   useEffect(() => {
     let active = true;
-    fetchSettings().then((stored) => { if (active && stored) setSettings(mergeSettings(stored)); });
-    fetchDocument('siteText', 'main').then((stored) => { if (active && stored) setTexts(mergeDefaults(stored, TEXT_VALUES)); });
-    return () => { active = false; };
+    fetchSettings().then((stored) => {
+      if (active && stored) setSettings(mergeSettings(stored));
+    });
+    fetchDocument("siteText", "main").then((stored) => {
+      if (active && stored) setTexts(mergeDefaults(stored, TEXT_VALUES));
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
