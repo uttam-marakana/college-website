@@ -207,7 +207,7 @@
 .admin-nav-toggle:focus-visible { outline: none; box-shadow: var(--focus); }
 
 @media (prefers-reduced-motion: reduce) {
-  .admin-sidebar, .admin-backdrop, .admin-nav-sub { transition-duration: .01ms !important; }
+  .admin-sidebar, .admin-backdrop { transition-duration: .01ms !important; }
 }
 
 /* Admin dashboard */

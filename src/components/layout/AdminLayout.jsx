@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import SEO from '../common/SEO';
 import { collections } from '../../admin/schemas';
 import { signOutUser } from '../../firebase/auth';
@@ -96,23 +96,26 @@ export default function AdminLayout() {
               >
                 <span>{group.label}</span><span className="admin-chevron" aria-hidden="true">{expanded[group.id] ? '⌄' : '›'}</span>
               </button>
-              <AnimatePresence initial={false}>
-                {expanded[group.id] && <motion.div
-                  id={`admin-nav-${group.id}`}
-                  className="admin-nav-sub"
-                  role="region"
-                  aria-label={`${group.label} navigation`}
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.18 }}
-                >
-                  {group.items.map(([key, c]) => {
-                    const to = key === 'enquiries' || key === 'roles' || key === 'audit' ? `/admin/${key}` : c.singleton ? `/admin/${key}/main` : `/admin/${key}`;
-                    return <NavLink key={key} to={to}>{c.label}</NavLink>;
-                  })}
-                </motion.div>}
-              </AnimatePresence>
+              <motion.div
+                id={`admin-nav-${group.id}`}
+                className="admin-nav-sub"
+                role="region"
+                aria-label={`${group.label} navigation`}
+                aria-hidden={!expanded[group.id]}
+                inert={!expanded[group.id]}
+                initial={false}
+                animate={
+                  expanded[group.id]
+                    ? { height: 'auto', opacity: 1 }
+                    : { height: 0, opacity: 0 }
+                }
+                transition={{ duration: 0.18 }}
+              >
+                {group.items.map(([key, c]) => {
+                  const to = key === 'enquiries' || key === 'roles' || key === 'audit' ? `/admin/${key}` : c.singleton ? `/admin/${key}/main` : `/admin/${key}`;
+                  return <NavLink key={key} to={to}>{c.label}</NavLink>;
+                })}
+              </motion.div>
             </section>
           ))}
         </nav>
