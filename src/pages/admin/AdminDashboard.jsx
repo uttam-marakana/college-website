@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { collections } from '../../admin/schemas';
 import { listAdmin } from '../../services/admin';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import AdminScene from '../../components/admin/AdminScene';
 
 const keys = [...Object.keys(collections).filter((k) => !collections[k].singleton && !collections[k].keyed), 'enquiries'];
@@ -10,6 +10,7 @@ const keys = [...Object.keys(collections).filter((k) => !collections[k].singleto
 export default function AdminDashboard() {
   const [counts, setCounts] = useState(null);
   const [screen, setScreen] = useState('all');
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     let active = true;
@@ -61,7 +62,7 @@ export default function AdminDashboard() {
             {keys.filter((k) => k !== 'enquiries').map((k, i) => {
               const value = counts?.[k]?.total || 0;
               const max = Math.max(1, ...keys.map((key) => counts?.[key]?.total || 0));
-              return <div className="admin-chart-row" key={k}><span>{collections[k]?.label || 'Enquiries'}</span><div className="admin-chart-track"><motion.i initial={{ width: 0 }} animate={{ width: `${(value / max) * 100}%` }} transition={{ duration: .65, delay: i * .035 }} /></div><strong>{counts ? value : '–'}</strong></div>;
+              return <div className="admin-chart-row" key={k}><span>{collections[k]?.label || 'Enquiries'}</span><div className="admin-chart-track"><motion.i initial={{ scaleX: 0 }} animate={{ scaleX: counts ? value / max : 0 }} transition={{ duration: shouldReduceMotion ? 0 : .7, delay: shouldReduceMotion ? 0 : i * .035, ease: [0.22, 1, 0.36, 1] }} /></div><strong>{counts ? value : '–'}</strong></div>;
             })}
           </div>
         </section>
