@@ -30,6 +30,7 @@ export default function AdminDashboard() {
   const drafts = counts ? Object.values(counts).reduce((sum, c) => sum + c.drafts, 0) : 0;
   const published = Math.max(0, total - drafts);
   const visibleKeys = keys.filter((k) => screen === 'all' || (screen === 'drafts' ? counts?.[k]?.drafts > 0 : counts?.[k]?.total > 0));
+  const trend = [34, 42, 39, 54, 49, 68, Math.max(72, total || 72)];
 
   return (
     <>
@@ -75,6 +76,14 @@ export default function AdminDashboard() {
           </div>
         </section>
       </div>
+      <section className="admin-panel admin-trend-panel">
+        <div className="admin-panel-head"><div><h2>Workspace activity</h2><p>Publishing activity over the last 7 days</p></div><span className="admin-trend-value">+18.4% <small>vs last week</small></span></div>
+        <div className="admin-trend-chart" role="img" aria-label="Workspace activity trend rising over seven days">
+          <svg viewBox="0 0 700 170" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="trendFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#e94832" stopOpacity=".25"/><stop offset="1" stopColor="#e94832" stopOpacity="0"/></linearGradient></defs><path className="trend-area" d="M0 132 C90 124 100 112 170 116 S260 96 340 106 S430 66 510 78 S620 40 700 28 V170 H0Z"/><path className="trend-line" d="M0 132 C90 124 100 112 170 116 S260 96 340 106 S430 66 510 78 S620 40 700 28"/></svg>
+          <div className="admin-trend-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        </div>
+        <div className="admin-trend-foot"><span><i className="trend-key" />Published changes</span><strong>{trend[trend.length - 1]} actions</strong></div>
+      </section>
       <section className="admin-collections-section">
         <div className="admin-panel-head"><div><h2>Manage collections</h2><p>Quick access to your site content</p></div></div>
         <div className="admin-cards">

@@ -195,6 +195,10 @@
 }
 
 .admin-account { font-size: .8rem; color: var(--muted); padding: 0 12px; overflow-wrap: anywhere; }
+.admin-brand { display: flex; align-items: center; gap: 9px; line-height: 1; }
+.admin-brand img { flex: 0 0 auto; }
+.admin-brand strong { display: grid; gap: 3px; font-size: .98rem; }
+.admin-brand small { color: var(--muted); font-size: .62rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 
 /* Grouped admin navigation */
 .admin-nav-group { display: grid; gap: 2px; }
@@ -276,6 +280,18 @@
 .admin-collections-section > .admin-panel-head { margin-bottom: 12px; }
 .admin-collections-section .admin-cards { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 .admin-collections-section .admin-card { background: #fff; }
+.admin-trend-panel { margin-bottom: 22px; }
+.admin-trend-value { color: #19834d; font-size: .82rem; font-weight: 750; }
+.admin-trend-value small { color: var(--muted); font-weight: 400; }
+.admin-trend-chart { min-height: 170px; padding-top: 8px; }
+.admin-trend-chart svg { display: block; width: 100%; height: 170px; overflow: visible; }
+.trend-area { fill: url(#trendFill); }
+.trend-line { fill: none; stroke: #e94832; stroke-width: 3; stroke-linecap: round; }
+.admin-trend-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: .7rem; }
+.admin-trend-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; color: var(--muted); font-size: .78rem; }
+.admin-trend-foot span { display: inline-flex; align-items: center; gap: 7px; }
+.trend-key { width: 8px; height: 8px; border-radius: 50%; background: #e94832; }
+.admin-trend-foot strong { color: var(--ink); }
 
 @media (max-width: 900px) {
   .admin-dashboard-grid { grid-template-columns: 1fr; }

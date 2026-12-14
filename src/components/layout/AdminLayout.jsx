@@ -66,14 +66,14 @@ export default function AdminLayout() {
         >
           <span aria-hidden="true">☰</span>
         </button>
-        <strong className="admin-brand">Sarvodaya CMS</strong>
+        <span className="admin-brand"><img src="/sarvodaya-mark.svg" alt="" width="30" height="30" /><strong>Sarvodaya <small>Admin</small></strong></span>
       </header>
 
       <div className={`admin-backdrop ${open ? 'open' : ''}`} onClick={close} aria-hidden="true" />
 
       <aside id="admin-sidebar" ref={sidebar} className={`admin-sidebar ${open ? 'open' : ''}`} aria-label="Admin navigation">
         <div className="admin-sidebar-head">
-          <strong className="admin-brand">Sarvodaya CMS</strong>
+          <span className="admin-brand"><img src="/sarvodaya-mark.svg" alt="" width="30" height="30" /><strong>Sarvodaya <small>Admin</small></strong></span>
           <button className="admin-close" onClick={close} aria-label="Close menu">×</button>
         </div>
 

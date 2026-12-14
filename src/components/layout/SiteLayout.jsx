@@ -104,7 +104,8 @@ export default function SiteLayout() {
       <header className="container header-wrap">
         <div className="glass site-header">
           <Link to="/" className="brand" aria-label={`${settings.name} home`}>
-            <img src="/logo.png" alt="" height="48" style={{ width: "auto" }} />
+            <img src="/sarvodaya-mark.svg" alt="" className="site-logo-mark" width="44" height="44" />
+            <span className="site-wordmark"><strong>Sarvodaya</strong><small>College of Science &amp; Technology</small></span>
           </Link>
           <button
             ref={menuButton}
@@ -217,7 +218,7 @@ export default function SiteLayout() {
                 className="footer-brand"
                 aria-label={`${settings.name} home`}
               >
-                <img src="/logo.png" alt="" width="44" height="44" />
+                <img src="/sarvodaya-mark.svg" alt="" width="44" height="44" />
                 <strong>{settings.name}</strong>
               </Link>
               <p>{settings.description}</p>
