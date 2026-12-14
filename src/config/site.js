@@ -43,36 +43,35 @@ export const site = {
     qualifications: 'M.Sc. (Maths), M.Ed.',
     network: 'The Sarvodaya Educational Network serves students from kindergarten to postgraduate level.',
   },
-  // Hero images are hosted on the college website. Replace with approved campus photos
-  // and check the alt text for each before launch.
+  // Local placeholder is used until approved campus photos are supplied.
   heroSlides: [
     {
       eyebrow: 'Welcome to Sarvodaya College',
       title: 'College is a time for exploration',
       text: 'Discover courses in information technology and science in Rājkot, affiliated to Saurashtra University.',
-      image: 'https://www.sarvodayacollege.org/imgs/2026/baner/1.jpeg',
-      alt: 'Sarvodaya College campus',
+      image: '/college-placeholder.svg',
+      alt: 'Sarvodaya College campus image placeholder',
     },
     {
       eyebrow: 'Academic programs',
       title: 'Programs in IT and Science',
       text: 'Undergraduate and postgraduate courses taught by experienced faculty in each subject area.',
-      image: 'https://www.sarvodayacollege.org/imgs/2026/baner/2.jpeg',
-      alt: 'Students on the Sarvodaya College campus',
+      image: '/college-placeholder.svg',
+      alt: 'Sarvodaya College campus image placeholder',
     },
     {
       eyebrow: 'Campus facilities',
       title: 'Labs, library and free Wi-Fi',
       text: 'Computer facilities, a well-stocked library and interactive whiteboards support study in every subject.',
-      image: 'https://www.sarvodayacollege.org/imgs/2026/baner/3.jpeg',
-      alt: 'Sarvodaya College facilities',
+      image: '/college-placeholder.svg',
+      alt: 'Sarvodaya College campus image placeholder',
     },
     {
       eyebrow: 'Student life',
       title: 'Sports and cultural activities',
       text: 'Sports, cultural programs and spoken English classes help students grow beyond the classroom.',
-      image: 'https://www.sarvodayacollege.org/imgs/2026/baner/4.jpeg',
-      alt: 'Students taking part in campus activities',
+      image: '/college-placeholder.svg',
+      alt: 'Sarvodaya College campus image placeholder',
     },
   ],
   about: { mission: null, vision: null, history: null },
